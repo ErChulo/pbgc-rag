@@ -15,6 +15,18 @@ Find information in your documents. Ask the included Qwen assistant a question. 
 
 PBGC-RAG runs on your computer. It does not send your documents or questions to a service. It is an independent project, not an official Pension Benefit Guaranty Corporation (PBGC) product. You do not need an official template, field dictionary or actuarial rule to search documents and read supported answers.
 
+## Start office testing
+
+1. Open <https://github.com/ErChulo/pbgc-rag/releases/tag/v1.1.0-rc.1>.
+2. Under **Assets**, download `PBGC-RAG-1.1-rc1-office.zip` (777 MB). Keep 4 GB of free disk.
+3. Extract the ZIP. Keep `index.html`, `assets`, `vendor` and `models` together.
+4. Double-click `index.html`.
+5. Choose **Get started**, then **Start Qwen**. Wait for the ready message.
+6. Add your documents. Ask one short question. Open **View evidence** to check the source.
+7. Choose **Save & reopen** to keep a backup.
+
+If the browser blocks `file://`, note the browser name and the message. Report both.
+
 ## Download and open
 
 [Download the 1.1 RC1 office package](https://github.com/ErChulo/pbgc-rag/releases/tag/v1.1.0-rc.1). Open that page and choose **PBGC-RAG-1.1-rc1-office.zip** under **Assets**. The release page stays available. It does not expire.
