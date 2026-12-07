@@ -6,15 +6,13 @@ PBGC-RAG helps you find information in documents and check the source of an answ
 
 ## Open the app
 
-1. Download the [tested Windows office package](https://github.com/ErChulo/pbgc-rag/actions/runs/44836222570/artifacts/14678863914). GitHub can ask you to sign in. The artifact is named **audit-rc1-office-evidence-windows-latest**.
-2. Extract that artifact ZIP. Open **dist**. Find **PBGC-RAG-1.1-rc1-office.zip** and extract this ZIP too. If you already have the app ZIP directly, extract it once.
+1. Open the [1.1 RC1 release page](https://github.com/ErChulo/pbgc-rag/releases/tag/v1.1.0-rc.1). Under **Assets**, download **PBGC-RAG-1.1-rc1-office.zip**.
+2. Extract the ZIP.
 3. Open the extracted app folder. Keep **index.html**, **assets**, **vendor** and **models** together. Double-click **index.html** from that folder.
 4. Choose **Get started**, then **Start Qwen**.
 5. Wait for the ready message. Follow the guide to add documents.
 
-GitHub wraps the app ZIP in an outer artifact ZIP. Extract both before opening the app. The app download is about 777 MB; allow 4 GB of free disk space for download and extraction. Your documents, local indexes and case backups need additional disk space. The target computer has 16 GB of RAM. The automated matrix uses Chromium on Windows and Ubuntu.
-
-The linked package passed its checks. Historical results apply only to their named version. GitHub keeps this artifact for seven days after the run; keep the app ZIP after downloading it.
+The app download is about 777 MB; allow 4 GB of free disk space for download and extraction. Your documents, local indexes and case backups need additional disk space. The target computer has 16 GB of RAM. The automated matrix uses Chromium on Windows and Ubuntu. The release page does not expire.
 
 Qwen is the included local assistant. You do not need to find a model file, install software, open a terminal or run a server. Model startup can take time on the local CPU. The app shows progress and lets you cancel.
 

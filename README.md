@@ -17,19 +17,18 @@ PBGC-RAG runs on your computer. It does not send your documents or questions to 
 
 ## Download and open
 
-[Download the tested Windows office package](https://github.com/ErChulo/pbgc-rag/actions/runs/44836222570/artifacts/14678863914). GitHub can ask you to sign in. Follow the extraction steps below.
+[Download the 1.1 RC1 office package](https://github.com/ErChulo/pbgc-rag/releases/tag/v1.1.0-rc.1). Open that page and choose **PBGC-RAG-1.1-rc1-office.zip** under **Assets**. The release page stays available. It does not expire.
 
-1. Open the [passed 1.1 RC1 office run](https://github.com/ErChulo/pbgc-rag/actions/runs/44836222570#artifacts). Sign in to GitHub if asked.
-2. Under **Artifacts**, choose **audit-rc1-office-evidence-windows-latest**.
-3. Extract that download. Open **dist**. Extract **PBGC-RAG-1.1-rc1-office.zip** too.
-4. Open the extracted app folder. Keep **index.html**, **assets**, **vendor** and **models** together. Double-click **index.html**.
-5. Choose **Get started**, then **Start Qwen**. Wait for the ready message.
+1. Download **PBGC-RAG-1.1-rc1-office.zip**. Optional: compare its SHA-256 value with **SHA256SUMS.txt** on the same page.
+2. Extract the ZIP.
+3. Open the extracted app folder. Keep **index.html**, **assets**, **vendor** and **models** together. Double-click **index.html**.
+4. Choose **Get started**, then **Start Qwen**. Wait for the ready message.
 
-**Extract both ZIPs.** GitHub puts the app ZIP inside an outer artifact ZIP. Open `index.html` from the extracted folder. Use the complete office package; **Code → Download ZIP** omits the included model files.
+Use the complete office package; **Code → Download ZIP** omits the included model files. The app cannot be one single HTML file, because the included Qwen model is about 761 MB.
 
-Qwen2.5 1.5B Instruct Q3_K_S is included. No office installation, terminal, server or separate model download is needed. You need internet access to download the app from GitHub. The extracted app runs offline.
+Qwen2.5 1.5B Instruct Q3_K_S is included. No office installation, terminal, server or separate model download is needed. You need internet access only to download the ZIP. The extracted app runs offline.
 
-The app ZIP is about **777 MB**. Its extracted files use about **1.05 GB**. Allow **4 GB of disk space** for download and extraction, plus space for documents, indexes and backups. The target is a **16 GB RAM**, CPU-only computer with a current browser. GitHub artifacts expire **seven days after the run**. Keep your downloaded app ZIP.
+The app ZIP is about **777 MB**. Its extracted files use about **1.05 GB**. Allow **4 GB of disk space** for download and extraction, plus space for documents, indexes and backups. The target is a **16 GB RAM**, CPU-only computer with a current browser.
 
 Model startup and written answers can take more than a minute. The app shows progress and lets you cancel. Read source passages without Qwen when you want to find and inspect text first.
 

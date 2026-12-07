@@ -1,0 +1,125 @@
+name: Build, test and publish 1.1 RC1 office package
+
+on:
+  push:
+    branches: ['release/1.1.0-rc.1']
+    paths-ignore: ['**/*.md', 'docs/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rc-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RC_TAG: v1.1.0-rc.1
+  RC_ZIP: PBGC-RAG-1.1-rc1-office.zip
+  TESTED_RUNTIME: 5236770cbf10f13ea00b9dada3a7fc89ee8f381b
+
+jobs:
+  package:
+    name: package and offline test (${{ matrix.os }})
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      PBGC_REQUIRE_MODEL: '1'
+      PBGC_REQUIRE_OFFICE: '1'
+      PBGC_OFFICE_FILE: '1'
+      PBGC_OFFICE_ZIP: dist/PBGC-RAG-1.1-rc1-office.zip
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+      - name: Require application bytes identical to the runtime that passed the 1 GiB gates
+        run: |
+          git cat-file -e "$TESTED_RUNTIME^{commit}"
+          if ! git diff --quiet "$TESTED_RUNTIME" HEAD -- index.html assets vendor tools; then
+            git diff --stat "$TESTED_RUNTIME" HEAD -- index.html assets vendor tools
+            echo "FAIL: application bytes differ from tested runtime $TESTED_RUNTIME"; exit 1
+          fi
+          echo "PASS: application bytes equal $TESTED_RUNTIME"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - name: Install pinned development browser tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pbgc-rc" --no-package-lock --ignore-scripts playwright@1.62.1
+          node "$RUNNER_TEMP/pbgc-rc/node_modules/playwright/cli.js" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/pbgc-rc/node_modules" >> "$GITHUB_ENV"
+          CHROMIUM_PATH="$(NODE_PATH="$RUNNER_TEMP/pbgc-rc/node_modules" node -e "process.stdout.write(require('playwright').chromium.executablePath())")"
+          echo "CHROMIUM_PATH=$CHROMIUM_PATH" >> "$GITHUB_ENV"
+      - name: Check generated assets and prepare the exact pinned local model
+        run: |
+          python tools/build-ingest-worker.py --check
+          python tools/build-model-profile.py --check
+          python tools/prepare-models.py
+      - name: Build the complete office ZIP
+        run: python tools/package.py --office --out "$PBGC_OFFICE_ZIP"
+      - name: Test the extracted ZIP offline (file URL, real Qwen, OCR)
+        run: node tests/office-package.test.js
+      - name: Write checksum
+        if: ${{ matrix.os == 'ubuntu-latest' }}
+        run: |
+          cd dist
+          sha256sum "$RC_ZIP" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Keep the tested ZIP for publication
+        if: ${{ matrix.os == 'ubuntu-latest' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: rc1-tested-package
+          path: |
+            dist/PBGC-RAG-1.1-rc1-office.zip
+            dist/SHA256SUMS.txt
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error
+
+  publish:
+    name: publish prerelease
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Fetch the tested ZIP from this run
+        run: gh run download "$GITHUB_RUN_ID" --name rc1-tested-package --dir dist
+      - name: Verify the tested bytes
+        run: |
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          ls -l
+      - name: Create the prerelease (refuses to overwrite)
+        run: |
+          if gh release view "$RC_TAG" >/dev/null 2>&1; then
+            echo "FAIL: release $RC_TAG already exists. Nothing overwritten."; exit 1
+          fi
+          gh release create "$RC_TAG" "dist/$RC_ZIP" dist/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --draft --prerelease --latest=false \
+            --title "PBGC-RAG 1.1 RC1 office package" \
+            --notes-file docs/OFFICE-START.md
+      - name: Verify the uploaded bytes, then publish
+        run: |
+          mkdir verify
+          gh release download "$RC_TAG" --dir verify --pattern "$RC_ZIP" --pattern SHA256SUMS.txt
+          cmp "verify/$RC_ZIP" "dist/$RC_ZIP"
+          (cd verify && sha256sum -c SHA256SUMS.txt)
+          gh release edit "$RC_TAG" --draft=false --prerelease --latest=false
+          echo "PASS: prerelease $RC_TAG published at $GITHUB_SHA"
