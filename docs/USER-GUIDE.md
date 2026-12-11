@@ -66,4 +66,4 @@ To return later, open the app and select your saved case file. The restore summa
 - Write each requested fact as a complete question. Include the person's name for a person-specific table value.
 - Add the missing source or use **Search** to find its words.
 
-The app keeps documents and questions on this computer. It makes no server calls. This guide describes the 1.0 candidate. See [candidate test status](HABEMUS-ACCEPTANCE.md) for the exact verified version.
+The app keeps documents and questions on this computer. It makes no server calls. This guide describes the 1.1 candidate. See [candidate test status](AUDIT-REMEDIATION-1.1.md) for the exact verified version.

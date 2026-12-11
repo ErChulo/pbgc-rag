@@ -1,6 +1,6 @@
 # Use PBGC-RAG
 
-This guide is for **1.1 RC1**, ready for controlled office testing at runtime `5236770`. All six Windows/Ubuntu source, package and 1 GiB checks passed. Keep earlier app versions in their own folders. See the [large-case guide](LARGE-CASE-GUIDE.md), [full user guide](USER-GUIDE.md) and [current test record](evidence/audit-5236-public-ci-status.json).
+This guide is for **1.1 RC1**, ready for controlled office testing at runtime `5236770`. All six Windows/Ubuntu source, package and 1 GiB checks passed. That pass is for runtime `5236770` only. Acceptance at the current version still needs a fresh run. Keep earlier app versions in their own folders. See the [large-case guide](LARGE-CASE-GUIDE.md), [full user guide](USER-GUIDE.md) and [current test record](evidence/audit-5236-public-ci-status.json).
 
 PBGC-RAG helps you find information in documents and check the source of an answer. It runs on your computer. It does not send your documents or questions to a service.
 
@@ -98,7 +98,7 @@ Open **View evidence** or **View source**. For a PDF, choose **Original PDF page
 
 PBGC-RAG is an independent project, not an official Pension Benefit Guaranty Corporation (PBGC) product. Its answers are review aids. Synthetic fixtures belong in the public repository and remote development environment; your local case documents do not belong there.
 
-## Tables and combined facts in the 1.0 candidate
+## Tables and combined facts in the 1.1 candidate
 
 For CSV and Excel, confirm the column-name row in **Documents** before asking about a cell. Table answers show literal labels and values. Formulas, missing cells and unverified merged layouts are excluded. SQLite uses its stored column names.
 

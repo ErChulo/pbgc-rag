@@ -1,6 +1,10 @@
 # Use a large case
 
-This guide covers **1.1 RC1**, accepted for controlled office pilot testing at runtime `5236770`. Its Windows/Ubuntu checks include a full 1 GiB case and complete backup restore. Keep the earlier app in its own folder. See [current test evidence](evidence/audit-5236-public-ci-status.json).
+This guide covers **1.1 RC1**, accepted for controlled office pilot testing at runtime `5236770`. Its Windows/Ubuntu checks include a full 1 GiB case and complete backup restore. That pass is for runtime `5236770` only. Acceptance at the current version still needs a fresh run. Keep the earlier app in its own folder. See [current test evidence](evidence/audit-5236-public-ci-status.json).
+
+## When to use this workspace
+
+Use the main workspace for a small case: files up to 16 MB each, 20 MB and 50,000 excerpts per case. A PDF over 200 pages there imports its first 200 pages only, with the skipped pages listed under the document. Use this large case workspace for anything bigger: up to 1 GiB of originals, 2,000 documents and 64 MiB per file. A case over 1 GiB or 2,000 documents must be split — see the last section below.
 
 ## Open the case workspace
 
@@ -21,7 +25,7 @@ The configured bounds are 1 GiB of originals, 2,000 documents and 64 MiB per fil
 3. Keep **Find source passages** selected. Choose **Search large case**.
 4. Read the excerpts and their locations. Use **Save original** to check the file. For a PDF citation, choose **Original PDF page**.
 
-Search checks authenticated term indexes for the selected documents, then reads matching passage text. The local encoder can rank a bounded text-search shortlist. This is not a dense semantic index of the full case. A broad question can match too many passages; choose a document or make the question more specific. In the intermediate synthetic 1 GiB test, full-case searches took 27–34 seconds; one-document search took less than a second. Your documents can take longer.
+Search checks authenticated term indexes for the selected documents, then reads matching passage text. The local encoder can rank a bounded text-search shortlist. This is not a dense semantic index of the full case. A broad question can match too many passages; choose a document or make the question more specific. In the 1 GiB test at runtime `5236770`, each full-case search took about 13 seconds; one-document search took less than a second. Your documents can take longer.
 
 To write an answer, choose **Start included Qwen**, then **Write an answer with sources**. Qwen must be included in the complete office package. Check each citation. **Only one source is cited** means that the answer has no independent cited support. A quotation does not prove that a document is correct or applies to the person in the question.
 
@@ -36,3 +40,14 @@ For a CSV or spreadsheet, select the document, open **Check table column names**
 Backups contain originals and your confirmed column choices. They do not contain the app or its model. Keep the app folder separately. Browser storage and backups are **unencrypted**. Browser storage can be cleared; keep your originals and a portable backup.
 
 Use **Remove document** or **Remove this case from browser** only after you keep the originals or a backup. These controls remove the browser copy.
+
+## A case over 1 GiB or 2,000 documents
+
+Split the case into numbered parts. One part is one large case workspace.
+
+1. Make one folder per part. Put no more than 1 GiB and 2,000 documents in each part. Keep a short list of which documents went in each part.
+2. In the app, create one large case per part. Name each part clearly, for example "Case 24680135 — part 1 of 3".
+3. Search each part separately. There is no search across parts. Ask the same question in each part and compare the passages.
+4. Save a backup for each part. Keep the backups together.
+
+A single file over 64 MiB has no import path. Split that file first — for example, split a long PDF into smaller parts — then import each part.

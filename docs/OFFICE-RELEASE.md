@@ -1,8 +1,8 @@
-# Experimental larger-model package
+# 1.1 RC1 office package
 
-This prerelease contains Qwen2.5 1.5B Instruct Q3_K_S. It is separate from the stable 0.8 office package. Main and the stable release remain unchanged. Keep the extracted builds in different folders.
+This is the 1.1 RC1 office package. It contains Qwen2.5 1.5B Instruct Q3_K_S. It replaces the earlier 0.8 larger-model package. Keep different app versions in separate folders.
 
-Download **PBGC-RAG-0.8-larger-model-office.zip** below, extract it, and open **index.html**.
+Download **PBGC-RAG-1.1-rc1-office.zip** from the [1.1 RC1 release page](https://github.com/ErChulo/pbgc-rag/releases/tag/v1.1.0-rc.1), extract it, and open **index.html**.
 
 The welcome guide walks through starting **Qwen**, adding documents and asking a first question. Qwen is already included and starts from the package's local files: **no model picker, model download or technical setup is needed**. English scanned-PDF recognition assets, sentence encoder, runtimes and licenses are included too.
 
@@ -12,4 +12,6 @@ The complete package must pass real Qwen inference and scanned-PDF tests with ac
 
 The independent development build is not an approved PBGC product. Authoritative PBGC interpretation and actual workplace browser approval remain separate acceptance gates.
 
-New in 0.8: view original PDF pages inside the evidence reader, navigate/zoom and save unchanged originals. Active PDF content and annotations are excluded from the preview. No extra download or setup is needed.
+Included in 1.1: view original PDF pages inside the evidence reader, navigate/zoom and save unchanged originals. Active PDF content and annotations are excluded from the preview. No extra download or setup is needed.
+
+Acceptance at the current version still needs a fresh run. The last full pass is for runtime `5236770`; see the [exact test record](evidence/audit-5236-public-ci-status.json).
