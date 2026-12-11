@@ -11,7 +11,7 @@
 
 Find information in your documents. Ask the included Qwen assistant a question. Open its source to check the answer. Save a case backup to keep your work.
 
-**1.1 RC1 is a candidate for controlled office testing.** The badges refer to runtime [`5236770`](https://github.com/ErChulo/pbgc-rag/commit/5236770cbf10f13ea00b9dada3a7fc89ee8f381b) and its checked complete app package. Windows and Ubuntu CI passed the source, extracted-package and 1 GiB backup/restore checks. These tests use synthetic documents. They do not certify general answer accuracy, every document format or the actual office desktop. See the [audit and test record](docs/AUDIT-REMEDIATION-1.1.md) and [exact 1.1 RC1 CI evidence](docs/evidence/audit-5236-public-ci-status.json).
+**1.1 RC1 is a candidate for controlled office testing.** The badges refer to runtime [`5236770`](https://github.com/ErChulo/pbgc-rag/commit/5236770cbf10f13ea00b9dada3a7fc89ee8f381b) and its checked complete app package. Windows and Ubuntu CI passed the source, extracted-package and 1 GiB backup/restore checks. That pass is for runtime `5236770` only. Acceptance at the current version still needs a fresh run after the current fixes. These tests use synthetic documents. They do not certify general answer accuracy, every document format or the actual office desktop. See the [audit and test record](docs/AUDIT-REMEDIATION-1.1.md) and [exact 1.1 RC1 CI evidence](docs/evidence/audit-5236-public-ci-status.json).
 
 PBGC-RAG runs on your computer. It does not send your documents or questions to a service. It is an independent project, not an official Pension Benefit Guaranty Corporation (PBGC) product. You do not need an official template, field dictionary or actuarial rule to search documents and read supported answers.
 
@@ -63,7 +63,7 @@ Read the [office start guide](docs/OFFICE-START.md) for the full download path a
 | Learn the app or work with a small document set | The guided standard workspace | **Save & reopen** with its saved case file |
 | Search hundreds of documents | **Case → Open a large case workspace** | **Save large case backup**, then **Open a large case backup** |
 
-The standard workspace has a 20 MB case limit and a 5 MB per-file limit. The separate large-case workspace is configured for **1 GiB of originals, 2,000 documents and 64 MiB per file**. Parser and browser-storage limits can be lower. The scale test used **256 synthetic text documents totaling 1 GiB**, including a full browser restart, one real Qwen answer, complete backup restore and original-file checks. It did not measure arbitrary PDF/Office collections or the 2,000-document maximum.
+The standard workspace has a 20 MB case limit and a 16 MB per-file limit. The separate large-case workspace is configured for **1 GiB of originals, 2,000 documents and 64 MiB per file**. Parser and browser-storage limits can be lower. The scale test used **256 synthetic text documents totaling 1 GiB**, including a full browser restart, one real Qwen answer, complete backup restore and original-file checks. It did not measure arbitrary PDF/Office collections or the 2,000-document maximum.
 
 Large-case search checks stored term indexes, then reads matching passages. The local encoder ranks a bounded text-search shortlist; it is not a dense semantic index of the full case. Select one document or use a more specific question when a search is too broad. PDF text layers can be incomplete or machine-read. Read the import notes and check the original page.
 
@@ -87,7 +87,7 @@ Browser storage and case backups are **unencrypted**. Browser data can be cleare
 
 ## Verified 1.1 RC1 checks
 
-All six jobs passed for runtime `5236770`. The complete package contains the tested application bytes; this later documentation update does not rebuild that ZIP.
+All six jobs passed for runtime `5236770`. That pass covers that runtime only. Acceptance at the current version still needs a fresh run; a documentation change alone does not earn it.
 
 | Gate | Windows | Ubuntu |
 | --- | --- | --- |
@@ -117,7 +117,7 @@ The standard workspace uses isolated parsers with cancellation and 15-second par
 
 The large-case workspace streams text and CSV, reads PDFs in bounded page windows and commits sources separately to IndexedDB. It keeps completed sources when a later file is cancelled; an incomplete new source is removed. Its total import can take minutes. Format-specific record, text, archive, pixel and worker-operation limits still apply. Read partial-extraction and missing-page notes.
 
-Standard workspace limits: 5 MB per source; 20 MB, 200 sources and 50,000 records per workspace; eight cases and 80 MB per JSON recovery catalog. Its ordinary parser extraction is bounded at 2,000,000 UTF-16 code units per source. The separate large-case workspace uses the configured bounds above, streaming/page-window paths and an IndexedDB-only store. It does not use the standard JSON recovery catalog. The large source-byte allowance does not remove every format-specific cap. Browser workers have no hard OS memory quota; time and output limits do not certify hostile-document safety.
+Standard workspace limits: 16 MB per source; 20 MB, 200 sources and 50,000 records per workspace; eight cases and 80 MB per JSON recovery catalog. Its ordinary parser extraction is bounded at 2,000,000 UTF-16 code units per source. The separate large-case workspace uses the configured bounds above, streaming/page-window paths and an IndexedDB-only store. It does not use the standard JSON recovery catalog. The large source-byte allowance does not remove every format-specific cap. Browser workers have no hard OS memory quota; time and output limits do not certify hostile-document safety.
 
 ## Ask your documents
 
