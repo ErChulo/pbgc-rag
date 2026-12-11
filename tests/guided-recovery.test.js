@@ -65,6 +65,32 @@ test(`${profile} skipped Qwen still offers written answers in guided Ask`,{timeo
  }finally{await context.close();await browser.close();}
 });
 
+test(`${profile} recovery button takes focus when Qwen stops during a busy operation`,{timeout:120000,skip:skipNoChromium},async()=>{
+ // Office-package cancel path without model weights: Qwen was ready, then stops
+ // while an operation is busy. rag-ui announces idle from inside the operation
+ // (modelStatus in run()'s finally), so the recovery box first appears on a busy
+ // paint; focus must still land on it once the operation ends. This is the
+ // transition tests/office-package.test.js asserts after cancelling a real
+ // generated answer.
+ const {browser,context,page,external,errors}=await session();
+ try{
+  await reachAsk(page);
+  await page.locator('#guide-read-passages').click();
+  await page.evaluate(()=>{
+   document.getElementById('rag-answer-mode').value='generated';
+   dispatchEvent(new CustomEvent('pbgc-model-state',{detail:{state:'ready',message:'Qwen is ready.'}}));
+  });
+  assert.equal(await page.locator('#guide-qwen-recovery').isVisible(),false,'Ready Qwen needs no recovery');
+  await page.locator('#rag-question').fill('What is the normal retirement age?');
+  await page.locator('#ask-question').click();
+  await idle(page);
+  await page.waitForFunction(()=>document.activeElement.id==='guide-restart-qwen',null,{timeout:10000});
+  assert.equal(await page.locator('#guide-qwen-recovery').isVisible(),true,'A stopped assistant offers direct recovery');
+  assert.equal(await page.locator('#ask-question').isDisabled(),true,'The guide does not retry a stopped assistant');
+  assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
+ }finally{await context.close();await browser.close();}
+});
+
 test(`${profile} Help stays visible while the guide runs`,{timeout:120000,skip:skipNoChromium},async()=>{
  const {browser,context,page,external,errors}=await session();
  try{
