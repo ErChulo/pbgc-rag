@@ -2,7 +2,7 @@
 (function(root){'use strict';root.PBGCRag=root.PBGCRag||{};
 root.PBGCRag.mountFlow=function(host){
  const $=id=>document.getElementById(id),names=['case','documents','ask','search','save'];
- let selected='welcome',guided=true,sample=false,expanded=false,previousId=null,active=null,busy=false,pendingFocus=false,ready=false,sampleCreated=false,qwenSkipped=false,recoveryShown=false;
+ let selected='welcome',guided=true,sample=false,expanded=false,previousId=null,active=null,busy=false,pendingFocus=false,ready=false,sampleCreated=false,qwenSkipped=false,recoveryShown=false,recoveryFocusPending=false;
  const hints={case:'Create a case, or continue one you already opened.',documents:'Choose your documents. Then continue to your first question.',ask:'Ask a question. Open the source to check each answer.',search:'Find a specific word or passage in this case.',save:'Save a case file so you can reopen your work later.'};
  function paint(){
   $('guide').dataset.step=selected;$('welcome').hidden=selected!=='welcome';$('panel-qwen').hidden=selected!=='qwen';
@@ -21,14 +21,18 @@ root.PBGCRag.mountFlow=function(host){
   $('guide-qwen-recovery').hidden=!showRecovery;
   // Focus the recovery button only the first time it appears, and never once an
   // answer is shown: focusing on every paint stole focus from the results.
-  const focusRecovery=showRecovery&&!recoveryShown&&!$('rag-answer').textContent;
+  // The box can first appear on a busy paint (Qwen stops inside an operation,
+  // e.g. a cancelled answer): keep the focus request pending until the
+  // operation ends instead of consuming it on that paint.
+  if(showRecovery&&!recoveryShown&&!$('rag-answer').textContent)recoveryFocusPending=true;
+  if(!showRecovery)recoveryFocusPending=false;
   recoveryShown=showRecovery;
   const recoveryText=$('guide-qwen-recovery').querySelector('p');
   if(offerQwen){recoveryText.textContent='You chose source passages. Start Qwen to get written answers instead.';$('guide-restart-qwen').textContent='Start Qwen for written answers';}
   else if(needsAssistant){recoveryText.textContent='Qwen has stopped. Start it again to write an answer, or read the related source passages.';$('guide-restart-qwen').textContent='Start Qwen again';}
   $('suggested-question').hidden=!sample;$('first-answer-next').hidden=!guided||!$('rag-answer').textContent;
   $('qwen-success').hidden=!ready;$('qwen-next').hidden=!ready;$('start-qwen').hidden=ready;$('qwen-skip').hidden=ready;
-  if(!busy){$('qwen-next').disabled=!ready;$('continue-ask').disabled=!count;$('files').disabled=!active;$('pdf-ocr').disabled=!active;$('ask-question').disabled=!count||needsAssistant;$('export-case').disabled=!active;if(focusRecovery)requestAnimationFrame(()=>{if(!$('guide-qwen-recovery').hidden&&!$('guide-restart-qwen').disabled)$('guide-restart-qwen').focus();});}
+  if(!busy){$('qwen-next').disabled=!ready;$('continue-ask').disabled=!count;$('files').disabled=!active;$('pdf-ocr').disabled=!active;$('ask-question').disabled=!count||needsAssistant;$('export-case').disabled=!active;if(recoveryFocusPending){recoveryFocusPending=false;if(!$('rag-answer').textContent)requestAnimationFrame(()=>{if(!$('guide-qwen-recovery').hidden&&!$('guide-restart-qwen').disabled)$('guide-restart-qwen').focus();});}}
  }
  function focus(){const panel=selected==='welcome'?$('welcome'):$('panel-'+selected);panel?.querySelector('h2')?.focus({preventScroll:true});panel?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
  function go(name,moveFocus=true){if(!names.includes(name)&&!['welcome','qwen'].includes(name))return;if(['welcome','qwen'].includes(name))guided=true;selected=name;pendingFocus=false;if(location.hash&&location.hash!=='#workspace')location.hash='workspace';paint();if(moveFocus&&!expanded)focus();}

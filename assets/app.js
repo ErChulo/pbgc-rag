@@ -20,10 +20,14 @@
   let reportLayout = {schemaVersion:1,title:'Source-linked case review',sections:['inventory','evidence','timeline'],maxEvidence:200,timeline:[]};
   // Kept results survive a save that changes nothing they show. The key is the
   // data they were built from, so a real data change still clears them.
+  // Sources are immutable, and a rebuilt source (for example after reading
+  // scanned pages) is a new object even when its id and file hash are
+  // unchanged, so the key uses source identity, not the file hash.
   let reportPreviewCache = new Map(), searchResultsKey = null, reviewResultsKey = null, graphResultsKey = null;
   let selectedEvidence = null, selectedGraphRecordId = null, graphAssertions = [];
   const viewStates = new Map();
-  const sourceMetrics = new WeakMap(), flatCache = new WeakMap(), flatSourceCache = new WeakMap();
+  const sourceMetrics = new WeakMap(), flatCache = new WeakMap(), flatSourceCache = new WeakMap(), sourceSerials = new WeakMap();
+  let nextSourceSerial = 1;
   let sourcesPage = 0, sourcesWorkspace = null, preparedGraph = null;
   function immutable(value) { if(value&&typeof value==='object'&&!Object.isFrozen(value)){for(const key of Object.keys(value))immutable(value[key]);Object.freeze(value);}return value; }
   function metrics(source) { let found=sourceMetrics.get(source);if(found&&Object.isFrozen(source))return found;found={bytes:decode(source.bytesBase64).length,records:source.records.length,jsonBytes:new Blob([JSON.stringify(source)]).size};if(Object.isFrozen(source))sourceMetrics.set(source,found);return found; }
@@ -155,7 +159,11 @@
         return {parsed: withSkippedPages(parsed), profile};
       }
     }
-    const ocrOptions = {signal, mode: profile.pdfOcr, maxInputBytes: MAX_FILE, ...(profile.schemaVersion === 2 ? {base: profile.base, pages: profile.pages} : profile.schemaVersion === 3 ? {maxPages: profile.maxPages, ...(profile.selectedRange ? {selectedRange: profile.selectedRange} : {})} : {}), onProgress};
+    // A stored selected range is a window of a longer document, so page
+    // inspection must accept the full document page count on every re-parse
+    // (restore, backup, export verification, recovery reload), not only on
+    // the partial-import retry below.
+    const ocrOptions = {signal, mode: profile.pdfOcr, maxInputBytes: MAX_FILE, ...(profile.schemaVersion === 2 ? {base: profile.base, pages: profile.pages} : profile.schemaVersion === 3 ? {maxPages: profile.maxPages, ...(profile.selectedRange ? {selectedRange: profile.selectedRange, maxDocumentPages: API.PDF_OCR_LIMITS?.largeDocumentPages || 10000} : {})} : {}), onProgress};
     try {
       return {parsed: withSkippedPages(await API.parsePdfWithOcr(bytes, ocrOptions)), profile};
     } catch (error) {
@@ -319,7 +327,8 @@
     }
   }
   function canonical(value){return JSON.stringify(value,function(key,item){return item&&typeof item==='object'&&!Array.isArray(item)?Object.fromEntries(Object.keys(item).sort().map(k=>[k,item[k]])):item;});}
-  function workspaceDataKey(){const active=workspace();return canonical([active?.id,(active?.sources||[]).map(source=>source.hash)]);}
+  function sourceSerial(source){let serial=sourceSerials.get(source);if(!serial){serial=nextSourceSerial++;sourceSerials.set(source,serial);}return serial;}
+  function workspaceDataKey(){const active=workspace();return canonical([active?.id,(active?.sources||[]).map(sourceSerial)]);}
   function reportPreviewKey(){return canonical([workspaceDataKey(),reportLayout]);}
   function graphDataKey(){return canonical([workspaceDataKey(),graphAssertions]);}
   function render() {
@@ -347,7 +356,7 @@
     if(!$('report-sections').value){const option=new Option(reportLayout.sections.join(', '),reportLayout.sections.join(','));$('report-sections').append(option);$('report-sections').value=option.value;}
     $('timeline-list').replaceChildren(...(reportLayout.timeline||[]).map(item=>el('li',`${item.date}: ${item.label} · Unverified annotation`)));
     const previewEntry=reportPreviewCache.get(catalog.activeId);
-    if(previewEntry&&previewEntry.key===reportPreviewKey()){if(!$('report-preview').hasChildNodes())$('report-preview').replaceChildren(...previewEntry.nodes);}
+    if(previewEntry&&previewEntry.key===reportPreviewKey())$('report-preview').replaceChildren(...previewEntry.nodes);
     else{reportPreviewCache.delete(catalog.activeId);$('report-preview').replaceChildren();}
     if(searchResultsKey!==workspaceDataKey()){$('results').replaceChildren();searchResultsKey=null;}
     if(reviewResultsKey!==workspaceDataKey()){$('review-results').replaceChildren();reviewResultsKey=null;}
