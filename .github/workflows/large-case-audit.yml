@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   large-case:
-    if: github.ref == 'refs/heads/codex/rag-audit-remediation-1.1'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex/rag-audit-remediation-1.1'
     name: actual-file large case (${{ matrix.os }})
     strategy:
       fail-fast: false

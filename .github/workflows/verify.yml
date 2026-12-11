@@ -68,6 +68,16 @@ jobs:
       - name: Package synthetic source build
         if: ${{ success() }}
         run: python tools/package.py --out dist/PBGC-RAG-ci.zip
+      - name: Build the complete office ZIP
+        if: ${{ success() }}
+        run: python tools/package.py --office --out dist/PBGC-RAG-1.1-rc1-office.zip
+      - name: Test the extracted office ZIP offline (file URL, real Qwen, OCR)
+        if: ${{ success() }}
+        env:
+          PBGC_REQUIRE_OFFICE: '1'
+          PBGC_OFFICE_FILE: '1'
+          PBGC_OFFICE_ZIP: dist/PBGC-RAG-1.1-rc1-office.zip
+        run: node tests/office-package.test.js
       - name: Upload scoped development evidence
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

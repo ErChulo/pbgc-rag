@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   office-candidate:
-    if: github.ref == 'refs/heads/codex/rag-audit-remediation-1.1'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex/rag-audit-remediation-1.1'
     name: 1.1 RC1 office package (${{ matrix.os }})
     strategy:
       fail-fast: false
