@@ -2,7 +2,7 @@
 // Deterministic adapters test the source-selection protocol and evidence guards.
 // These tests do not measure Qwen quality or embedding recall.
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const {answerQuestion}=require('../assets/rag.js');
+const {answerQuestion,RAG_LIMITS}=require('../assets/rag.js');
 const {chunkSources}=require('../assets/chunking.js');
 const {parseText}=require('../assets/core.js'),{buildTableEvidenceChunks}=require('../assets/table-evidence.js');
 const QUESTION='What is the normal retirement age?',FACT='Normal retirement age is 65.';
@@ -28,7 +28,7 @@ test('opt-in single-fact selection sends complete relevant source statements ins
 
 test('opt-in profile retains all source conditions and refuses a source sentence clipped before its qualification',async()=>{
  let calls=0;const text='Normal retirement age is 65'+' '.repeat(2100)+'only if service is at least 10 years.';
- const result=await run(QUESTION,[chunk('age',text)],provider('S1',()=>calls++),{contextCharacters:12000});
+ const result=await run(QUESTION,[chunk('age',text)],provider('S1',()=>calls++),{contextCharacters:RAG_LIMITS.maxContextCharacters});
  assert.equal(result.status,'abstained');assert.equal(result.diagnostics.reason,'question-part-evidence-missing');assert.equal(calls,0);
 });
 

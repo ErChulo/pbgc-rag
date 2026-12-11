@@ -5,11 +5,13 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
+const {syntheticImagePdf}=require('./helpers/ocr-fixture.js');
 const ROOT=path.resolve(__dirname,'..');
 const target=process.env.PBGC_TEST_URL||pathToFileURL(path.join(ROOT,'index.html')).href;
 const profile=target.startsWith('file:')?'actual offline file://':'supplementary HTTP only';
 const scripts=[
  'vendor/pdfjs/parser-worker-source.js','assets/pdf.js','assets/ocr.js','assets/pdf-ocr.js','assets/image-source.js',
+ 'vendor/pdfjs/ocr-render-worker-source.js',
  'assets/core.js','assets/formats.js','vendor/ingest-worker-source.js','assets/ingest.js',
  'assets/ranking.js','assets/table-query.js','assets/table-evidence.js','assets/chunking.js','assets/rag-corpus.js',
  'assets/semantic.js','assets/answer-selection.js','assets/rag.js','assets/case-vault.js','assets/case-term-index.js','assets/case-collection.js','assets/case-archive.js'
@@ -120,6 +122,24 @@ test(`${profile} real case collection imports, searches, reparses backups and re
    assert.equal(result.imported[0].status,'imported',JSON.stringify(result.imported));assert.equal(new Set(result.pages).size,250);assert.equal(result.summary.pageCoverage.length,250);assert.ok(result.summary.pageCoverage.every(p=>p.nativeText==='extracted'));assert.ok(result.found.results.some(c=>c.locators.some(loc=>loc.page===250)));
    assert.equal(result.summary.coverageComplete,true);assert.deepEqual(result.summary.unreadPages,[]);
    assert.ok(!result.summary.warnings.some(warning=>/other pages were not processed in this window/.test(warning)),'completed page windows do not leave stale omission warnings');
+  });
+
+  await t.test('mixed PDF import reads scanned pages in the large-case path',async()=>{
+   const result=await page.evaluate(async bytes=>{
+    const id='pdf-mixed-ocr';await collectionVault.createCase({id,name:'Synthetic mixed PDF'});
+    const imported=await collection.importFiles(id,[new File([new Uint8Array(bytes)],'mixed.pdf')]);
+    if(imported[0].status!=='imported')return{imported};
+    const summary=await collection.summary(id,imported[0].source.id);
+    const found=await collection.search(id,'normal retirement age');
+    return{imported:imported.map(x=>({status:x.status,error:x.error})),summary,found};
+   },Array.from(await syntheticImagePdf(page,{nativeFirst:true})));
+   assert.equal(result.imported[0].status,'imported',JSON.stringify(result.imported));
+   assert.deepEqual(result.summary.pageCoverage.map(p=>p.coverage),['native-only','ocr-only']);
+   assert.deepEqual(result.summary.pageCoverage.map(p=>p.imageContent),['not-ocr-processed','ocr-attempted']);
+   assert.equal(result.summary.coverageComplete,true);assert.deepEqual(result.summary.unreadPages,[]);
+   assert.ok(result.summary.warnings.some(warning=>/Machine OCR/.test(warning)));
+   assert.ok(result.summary.warnings.some(warning=>/native text but image areas not OCR-processed: 1/.test(warning)));
+   assert.ok(result.found.results.some(c=>/normal retirement age is 65/i.test(c.text)),JSON.stringify(result.found.results.map(c=>c.text)));
   });
 
   await t.test('document and case scope exclude equally relevant evidence from other sources',async()=>{

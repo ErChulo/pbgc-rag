@@ -7,6 +7,7 @@ const path=require('node:path');
 const os=require('node:os');
 const http=require('node:http');
 const {execFileSync}=require('node:child_process');
+const {python}=require('./helpers/python.js');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..');
 
@@ -15,8 +16,8 @@ test('extracted current package makes same-file restore visible and preserves ca
   const zip=path.join(directory,'workplace.zip'),extracted=path.join(directory,'extracted');
   let server,browser,context;
   try{
-    execFileSync('python',[path.join(root,'tools/package.py'),'--out',zip],{encoding:'utf8'});
-    execFileSync('python',['-c','import zipfile,sys\nwith zipfile.ZipFile(sys.argv[1]) as z: z.extractall(sys.argv[2])',zip,extracted]);
+    execFileSync(python,[path.join(root,'tools/package.py'),'--out',zip],{encoding:'utf8'});
+    execFileSync(python,['-c','import zipfile,sys\nwith zipfile.ZipFile(sys.argv[1]) as z: z.extractall(sys.argv[2])',zip,extracted]);
     const manifest=JSON.parse(await fs.readFile(path.join(extracted,'build-manifest.json'),'utf8'));
     assert.equal(manifest.version,'1.1-rc1');
     server=http.createServer(async(request,response)=>{

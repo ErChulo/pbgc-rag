@@ -46,12 +46,12 @@ test('0.3 independent module contracts preserve exact fields, human-review bound
 
 test('0.3 browser table workflow retains actual SQLite int64 types and explicit CSV-header provenance',async t=>{
   const fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os');
-  const {execFileSync}=require('node:child_process'),{chromium}=require('playwright');
+  const {execFileSync}=require('node:child_process'),{chromium}=require('playwright'),{python}=require('./helpers/python.js');
   const {startLoopbackServer}=require('../tools/verify-browser.js');
   const directory=await fs.mkdtemp(path.join(os.tmpdir(),'pbgc-tables-03-'));let server,browser,context;
   try{
     const database=path.join(directory,'synthetic.sqlite');
-    execFileSync('python',['-c',"import sqlite3,sys\nc=sqlite3.connect(sys.argv[1])\nc.execute('CREATE TABLE benefits (amount INTEGER,note TEXT)')\nc.execute('INSERT INTO benefits VALUES (?,?)',(9223372036854775807,'TypedQueryEvidence'))\nc.commit()\nc.close()",database]);
+    execFileSync(python,['-c',"import sqlite3,sys\nc=sqlite3.connect(sys.argv[1])\nc.execute('CREATE TABLE benefits (amount INTEGER,note TEXT)')\nc.execute('INSERT INTO benefits VALUES (?,?)',(9223372036854775807,'TypedQueryEvidence'))\nc.commit()\nc.close()",database]);
     server=await startLoopbackServer(path.resolve(__dirname,'..'));browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});context=await browser.newContext({acceptDownloads:true});const page=await context.newPage(),errors=[],external=[];
     page.on('pageerror',error=>errors.push(error.message));context.on('request',request=>{if(/^https?:|^wss?:/.test(request.url())&&!request.url().startsWith(server.url))external.push(request.url());});await context.route(/^https?:\/\//,route=>route.request().url().startsWith(server.url)?route.continue():route.abort());
     const idle=()=>page.waitForFunction(()=>!document.querySelector('#create-case').disabled);

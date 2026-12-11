@@ -9,6 +9,7 @@ const os=require('node:os');
 const http=require('node:http');
 const crypto=require('node:crypto');
 const {execFileSync}=require('node:child_process');
+const {python}=require('./helpers/python.js');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
 const {monitorResources,DEFAULT_BUDGET}=require('../tools/measure-resources.js');
@@ -49,7 +50,7 @@ test(`${FILE?'actual offline file://':'supplementary HTTP only'} complete extrac
   let server,browser,context,monitor,resourceError;
   try{
     // Python is development tooling only; the delivered ZIP contains the ready model.
-    execFileSync('python',['-c',`import pathlib,stat,sys,zipfile
+    execFileSync(python,['-c',`import pathlib,stat,sys,zipfile
 with zipfile.ZipFile(sys.argv[1]) as z:
  for item in z.infolist():
   p=pathlib.PurePosixPath(item.filename)

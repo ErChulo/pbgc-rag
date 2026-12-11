@@ -67,7 +67,7 @@ test('generated source and runtime SHA pin are self-contained and current',()=>{
   const source=fs.readFileSync(path.join(root,'vendor/ingest-worker-source.js'),'utf8');
   assert.doesNotMatch(source,/\bimportScripts\s*\(/);assert.doesNotMatch(source,/\b(?:eval|fetch)\s*\(/);assert.doesNotMatch(source,/new\s+Function\s*\(/);
   new vm.Script(generated.PBGCRagIngestWorkerSource);
-  const {spawnSync}=require('node:child_process');let check=spawnSync('python',['tools/build-ingest-worker.py','--check'],{cwd:root,encoding:'utf8'});if(check.error?.code==='ENOENT')check=spawnSync('python3',['tools/build-ingest-worker.py','--check'],{cwd:root,encoding:'utf8'});assert.equal(check.status,0,check.stderr);
+  const {spawnSync}=require('node:child_process'),{python}=require('./helpers/python.js');const check=spawnSync(python,['tools/build-ingest-worker.py','--check'],{cwd:root,encoding:'utf8'});assert.equal(check.status,0,check.stderr);
 });
 test('mutated workers fail integrity before allocation, including a cached trusted-source mutation',async()=>{
   const env=environment();await env.api.verifyIngestWorkerSource(generated.PBGCRagIngestWorkerSource);

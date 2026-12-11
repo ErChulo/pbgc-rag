@@ -1,7 +1,7 @@
 'use strict';
 // Mock providers test orchestration and evidence guards, not model quality.
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const {answerQuestion}=require('../assets/rag.js');
+const {answerQuestion,RAG_LIMITS}=require('../assets/rag.js');
 const {parseText}=require('../assets/core.js');
 const {buildTableEvidenceChunks}=require('../assets/table-evidence.js');
 const HASH='a'.repeat(64);
@@ -31,7 +31,7 @@ test('a missing topic, clipped condition or missing part blocks generation befor
  let calls=0;const provider=auto('S1,S2',()=>calls++);
  const missing=await run(combined,[chunk('age',AGE)],provider);assert.equal(missing.status,'abstained');
  const clipped=[chunk('age','Normal retirement age is 65'+' '.repeat(2100)+'only if employment ends before age 60.'),chunk('retention',RETENTION)];
- const result=await run(combined,clipped,provider,{contextCharacters:12000});assert.equal(result.status,'abstained');assert.equal(calls,0);
+ const result=await run(combined,clipped,provider,{contextCharacters:RAG_LIMITS.maxContextCharacters});assert.equal(result.status,'abstained');assert.equal(calls,0);
 });
 
 test('named full question parts bind each property to its own person, including English possessives',async()=>{

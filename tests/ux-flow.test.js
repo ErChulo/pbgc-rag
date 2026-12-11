@@ -184,3 +184,26 @@ test(`${profile} guided documents read a scanned PDF automatically and Back keep
   assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
  }finally{await context.close();await browser.close();}
 });
+
+test(`${profile} long PDF imports its first 200 pages in the main workspace and a file over 16 MB is routed to the large case workspace`,{timeout:240000},async()=>{
+ const {browser,context,page,external,errors}=await session();
+ try{
+  await page.goto(target);await idle(page);await page.locator('#guide-start').click();await guide(page,'qwen');
+  await page.locator('#qwen-skip').click();await idle(page);await guide(page,'documents');
+  const {buildPdf}=require('./helpers/scale-fixture.js');
+  // Guided import has scanned-page reading on, so this exercises the bounded OCR partial path.
+  const started=Date.now();
+  await page.locator('#files').setInputFiles({name:'long-plan.pdf',mimeType:'application/pdf',buffer:buildPdf(250)});await idle(page);
+  process.stdout.write(`scale-partial-app: 250-page guided import took ${Date.now()-started} ms\n`);
+  assert.match(await page.locator('#sources').innerText(),/long-plan\.pdf/);
+  assert.match(await page.locator('#sources').textContent(),/Pages 201–250 were not imported/,'the exact skipped pages are listed under the document');
+  assert.match(await page.locator('#sources').textContent(),/pdf-ocr-bounded-v3:/,'the guided OCR import took the bounded partial path');
+  assert.match(await page.locator('#status').innerText(),/partly imported/);
+  assert.match(await page.locator('#sources').innerText(),/long-plan\.pdf · 200 passages/,'the first 200 pages were imported');
+  // A file over the 16 MB main-workspace cap is refused with a route to the large case workspace.
+  await page.locator('#files').setInputFiles({name:'too-big.txt',mimeType:'text/plain',buffer:Buffer.alloc(17*1024*1024,120)});await idle(page);
+  assert.match(await page.locator('#status').innerText(),/exceeds the 16 MB limit.*large case workspace/);
+  assert.equal(await page.locator('#sources li').count(),1,'the refused file was not imported');
+  assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
+ }finally{await context.close();await browser.close();}
+});

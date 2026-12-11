@@ -7,6 +7,7 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
+const {python}=require('./helpers/python.js');
 
 // Development verification only. The delivered application needs no Node or server.
 const targetURL = process.env.PBGC_TEST_URL || pathToFileURL(path.resolve(__dirname, '../index.html')).href;
@@ -347,7 +348,7 @@ test('DOCX, compressed XLSX and SQLite worker imports retain document/table loca
   const context=await browser.newContext({acceptDownloads:true});const page=await context.newPage();const directory=await fs.mkdtemp(path.join(os.tmpdir(),'pbgc-office-browser-'));
   try {
     const dbPath=path.join(directory,'synthetic.sqlite');
-    require('node:child_process').execFileSync('python',['-c',"import sqlite3,sys\nc=sqlite3.connect(sys.argv[1])\nc.execute('CREATE TABLE evidence (id INTEGER PRIMARY KEY, excerpt TEXT)')\nc.execute('INSERT INTO evidence VALUES (?,?)',(7,'DatabaseEvidence736'))\nc.commit()\nc.close()",dbPath]);
+    require('node:child_process').execFileSync(python,['-c',"import sqlite3,sys\nc=sqlite3.connect(sys.argv[1])\nc.execute('CREATE TABLE evidence (id INTEGER PRIMARY KEY, excerpt TEXT)')\nc.execute('INSERT INTO evidence VALUES (?,?)',(7,'DatabaseEvidence736'))\nc.commit()\nc.close()",dbPath]);
     const docx={'[Content_Types].xml':'<Types/>','word/document.xml':'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>OfficeEvidence736</w:t></w:r></w:p></w:body></w:document>'};
     const workbook={'[Content_Types].xml':'<Types/>','xl/workbook.xml':'<workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Synthetic" sheetId="1" r:id="rId1"/></sheets></workbook>','xl/_rels/workbook.xml.rels':'<Relationships><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>','xl/worksheets/sheet1.xml':'<worksheet><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>WorkbookEvidence736</t></is></c><c r="B1"><f>1+2</f><v>3</v></c></row></sheetData></worksheet>'};
     await page.goto(targetURL);await showAllTools(page);await page.waitForFunction(()=>!document.querySelector('#create-case').disabled);

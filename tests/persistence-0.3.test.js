@@ -6,6 +6,7 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const os=require('node:os');
 const {execFileSync}=require('node:child_process');
+const {python}=require('./helpers/python.js');
 const {chromium}=require('playwright');
 const {startLoopbackServer}=require('../tools/verify-browser.js');
 const root=path.resolve(__dirname,'..');
@@ -14,7 +15,7 @@ test('0.3 observations and actual dictionary bindings survive reload and v2 rest
   const directory=await fs.mkdtemp(path.join(os.tmpdir(),'pbgc-persistence-03-'));let server,browser,context;
   try{
     const workbook=path.join(directory,'data_dictionary_complete.xlsm');
-    execFileSync('python',['-c',`import zipfile,sys
+    execFileSync(python,['-c',`import zipfile,sys
 parts={'[Content_Types].xml':'<Types/>','xl/workbook.xml':'<workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Fields" sheetId="1" r:id="rId1"/></sheets></workbook>','xl/_rels/workbook.xml.rels':'<Relationships><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>','xl/worksheets/sheet1.xml':'<worksheet><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Field name</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>SYNTHETIC_AMOUNT</t></is></c></row><row r="3"><c r="A3" t="inlineStr"><is><t>SYNTHETIC_SERVICE</t></is></c></row></sheetData></worksheet>'}
 with zipfile.ZipFile(sys.argv[1],'w',compression=zipfile.ZIP_DEFLATED) as archive:
  for name,value in parts.items(): archive.writestr(name,value)

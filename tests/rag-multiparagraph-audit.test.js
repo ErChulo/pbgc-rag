@@ -108,6 +108,6 @@ test('AUDIT legacy literal table-row quotes retain every complete cell and canno
 });
 
 test('AUDIT default context fits the bounded model profile and output tokens use the provider cap',async()=>{
- assert.equal(RAG_LIMITS.contextCharacters,2600);assert.equal(RAG_LIMITS.contextChunks,3);assert.equal(RAG_LIMITS.outputTokens,512);
- await assert.rejects(()=>ask(question,build(fixture.expected.retirementAge),fixture.expected.retirementAge,{options:{maxTokens:513}}),/token or timeout budget/);
+ assert.equal(RAG_LIMITS.contextCharacters,2600);assert.equal(RAG_LIMITS.contextChunks,3);assert.equal(RAG_LIMITS.outputTokens,384);assert.equal(RAG_LIMITS.maxContextCharacters,2800);assert.equal(RAG_LIMITS.maxContextChunks,6);
+ await assert.rejects(()=>ask(question,build(fixture.expected.retirementAge),fixture.expected.retirementAge,{options:{maxTokens:385}}),/token or timeout budget/);
 });
