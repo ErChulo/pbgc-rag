@@ -1,6 +1,6 @@
 # Isolated local ingestion
 
-`PBGCRag.parseIsolatedBytes(name, bytes, {signal, timeoutMs}?)` returns a Promise of the normal `{parserVersion, records, warnings, format?}` parser result. `bytes` must be a Uint8Array no larger than 5 MB. Names are bounded to 255 characters. `signal` is an optional AbortSignal. The default and maximum active-parser deadline is 15,000 ms; callers may choose an integer from one to 15,000 ms.
+`PBGCRag.parseIsolatedBytes(name, bytes, {signal, timeoutMs, maxInputBytes}?)` returns a Promise of the normal `{parserVersion, records, warnings, format?}` parser result. `bytes` must be a Uint8Array no larger than 5 MB by default; a caller may raise the budget with `maxInputBytes`, up to 64 MiB (the main workspace passes 16 MB, the large-case workspace 64 MiB). Names are bounded to 255 characters. `signal` is an optional AbortSignal. The default and maximum active-parser deadline is 15,000 ms; callers may choose an integer from one to 15,000 ms.
 
 The module owns one active classic Blob worker and a queue of at most eight additional requests. It snapshots input bytes, transfers a separate copy and leaves caller bytes intact. Queued cancellation removes the request before execution. Active cancellation and timeout terminate the worker. Completion, document rejection, worker errors and message-transfer errors terminate the worker and revoke its Blob URL. The caller owns workspace changes and must commit only after the Promise resolves and its own integrity checks pass. This module never mutates a workspace.
 

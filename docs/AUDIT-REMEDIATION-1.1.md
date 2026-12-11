@@ -4,7 +4,7 @@ Status: **1.1 RC1 — accepted for controlled office pilot testing.** Updated No
 
 All six Windows/Ubuntu source, complete-package and full 1 GiB actual-file jobs passed for this runtime. See the [exact verification record](evidence/audit-5236-public-ci-status.json). The history below retains earlier failures and their repairs; old pending statements describe those checkpoints, not the final status. This acceptance covers the bounded documentary RAG workflow, not general semantic entailment, source truth, official outputs or every possible document format.
 
-This acceptance is for runtime `5236770` only. The December 10, 2026 re-audit found the current head needs a fresh acceptance run before any new RC claim. That re-run is still pending.
+This acceptance is for runtime `5236770` only. The 1 GiB scale test passed on the previous build (`b674bca`, GitHub Actions run 48756391579: exactly 1 GiB, 256 sources, a real Qwen answer, full restore 256/256, Ubuntu and Windows). This build changes code after that run and has not had its own 1 GiB run, so no new RC claim rests on that pass.
 
 The independent audit examined `main` at `c429b8f`. Remediation developed on `codex/rag-audit-remediation-1.1`, based on `d28733f`, whose application runtime was `d3ce073`. After all six gates passed, the user explicitly requested integration into `main` on November 21. The fast-forward preserves main's history and the verified application bytes. Published releases and the earlier complete office ZIP remain intact. This integration does not publish a new release or cloud environment.
 
@@ -15,7 +15,7 @@ The audit's central conclusion stands: passing small fixtures is insufficient ev
 Before another RC claim, require all of these results for the final source and package:
 
 1. Retained P0 regression fixes on realistic multi-paragraph synthetic plan documents, with real conflicting and unsupported evidence still blocked.
-2. Import, searchable coverage, source inspection, actual-model answer, cancellation, restart, backup and restore at the declared approximately 1 GB case size. Measure complete browser/process memory and elapsed time. A large configured limit, padded original file or tiny extracted-text corpus is insufficient.
+2. Import, searchable coverage, source inspection, actual-model answer, cancellation, restart, backup and restore at the declared approximately 1 GiB case size. Measure complete browser/process memory and elapsed time. A large configured limit, padded original file or tiny extracted-text corpus is insufficient.
 3. Actual offline `file://` source and extracted-package tests on Windows and Ubuntu for the final head, including real included Qwen and OCR. Local HTTP browser checks are supplementary. The managed development browser's administrator block is recorded, not bypassed.
 4. A fresh independent review of the integrated fixes, documented residual accuracy limits and plainly stated storage behavior.
 

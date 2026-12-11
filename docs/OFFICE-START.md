@@ -1,6 +1,6 @@
 # Use PBGC-RAG
 
-This guide is for **1.1 RC1**, ready for controlled office testing at runtime `5236770`. All six Windows/Ubuntu source, package and 1 GiB checks passed. That pass is for runtime `5236770` only. Acceptance at the current version still needs a fresh run. Keep earlier app versions in their own folders. See the [large-case guide](LARGE-CASE-GUIDE.md), [full user guide](USER-GUIDE.md) and [current test record](evidence/audit-5236-public-ci-status.json).
+This guide is for **1.1 RC1**, ready for controlled office testing at runtime `5236770`. All six Windows/Ubuntu source, package and 1 GiB checks passed. That pass is for runtime `5236770` only. The 1 GiB scale test passed on the previous build (`b674bca`, run 48756391579). This build changes code after that run and has not had its own 1 GiB run. Keep earlier app versions in their own folders. See the [large-case guide](LARGE-CASE-GUIDE.md), [full user guide](USER-GUIDE.md) and [current test record](evidence/audit-5236-public-ci-status.json).
 
 PBGC-RAG helps you find information in documents and check the source of an answer. It runs on your computer. It does not send your documents or questions to a service.
 

@@ -1,6 +1,6 @@
 # Use a large case
 
-This guide covers **1.1 RC1**, accepted for controlled office pilot testing at runtime `5236770`. Its Windows/Ubuntu checks include a full 1 GiB case and complete backup restore. That pass is for runtime `5236770` only. Acceptance at the current version still needs a fresh run. Keep the earlier app in its own folder. See [current test evidence](evidence/audit-5236-public-ci-status.json).
+This guide covers **1.1 RC1**, accepted for controlled office pilot testing at runtime `5236770`. Its Windows/Ubuntu checks include a full 1 GiB case and complete backup restore. That pass is for runtime `5236770` only. The 1 GiB scale test passed on the previous build (`b674bca`, GitHub Actions run 48756391579: exactly 1 GiB, 256 sources, a real Qwen answer, full restore 256/256, Ubuntu and Windows). This build changes code after that run and has not had its own 1 GiB run. Keep the earlier app in its own folder. See [current test evidence](evidence/audit-5236-public-ci-status.json).
 
 ## When to use this workspace
 
@@ -16,7 +16,7 @@ Use the main workspace for a small case: files up to 16 MB each, 20 MB and 50,00
 
 The app stores each original file separately. Completed imports remain when you cancel a later file. A cancelled, incomplete new file is removed. You can add the remaining files later; identical originals are kept once.
 
-The configured bounds are 1 GiB of originals, 2,000 documents and 64 MiB per file. A parser or browser storage limit can be lower. These bounds do not certify performance. PDFs are read in page groups. Pages without extracted text are listed. This workspace currently searches their text layers; add a text layer or import an image separately when needed.
+The configured bounds are 1 GiB of originals, 2,000 documents and 64 MiB per file. A parser or browser storage limit can be lower. These bounds do not certify performance. PDFs are read in 200-page groups. Scanned pages with no text are read automatically in every group, up to 20 pages per group. There is no toggle or opt-out, so a scanned case can take longer to import. A page with some text and an image is not read automatically; the import notes warn about it and flag its coverage. Pages that still have no text are listed. Check machine-read words and numbers against the original page.
 
 ## Find and check information
 
