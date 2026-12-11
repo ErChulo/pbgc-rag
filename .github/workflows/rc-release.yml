@@ -1,22 +1,23 @@
-name: Build, test and publish 1.1 RC1 office package
+# Dispatched from main, this workflow builds the v1.1.0-rc.2 tagged tree
+# exactly and attaches the package to the existing v1.1.0-rc.2 prerelease.
+# Docs/workflow commits after the tag do not enter the ZIP: the package job
+# checks out the tag, not the dispatched ref, and gates on the tagged commit.
+name: Build, test and attach 1.1 RC2 office package
 
 on:
-  push:
-    branches: ['release/1.1.0-rc.1']
-    paths-ignore: ['**/*.md', 'docs/**']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: rc-release-${{ github.ref }}
+  group: rc-release-v1.1.0-rc.2
   cancel-in-progress: false
 
 env:
-  RC_TAG: v1.1.0-rc.1
-  RC_ZIP: PBGC-RAG-1.1-rc1-office.zip
-  TESTED_RUNTIME: 5236770cbf10f13ea00b9dada3a7fc89ee8f381b
+  RC_TAG: v1.1.0-rc.2
+  RC_ZIP: PBGC-RAG-1.1-rc2-office.zip
+  TESTED_RUNTIME: a347539bed07a655876261184511d18dfde1ea96
 
 jobs:
   package:
@@ -34,19 +35,27 @@ jobs:
       PBGC_REQUIRE_MODEL: '1'
       PBGC_REQUIRE_OFFICE: '1'
       PBGC_OFFICE_FILE: '1'
-      PBGC_OFFICE_ZIP: dist/PBGC-RAG-1.1-rc1-office.zip
+      PBGC_OFFICE_ZIP: dist/PBGC-RAG-1.1-rc2-office.zip
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          ref: v1.1.0-rc.2
           fetch-depth: 0
-      - name: Require application bytes identical to the runtime that passed the 1 GiB gates
+      - name: Require the exact tagged tree that passed the 1 GiB gates
         run: |
-          git cat-file -e "$TESTED_RUNTIME^{commit}"
-          if ! git diff --quiet "$TESTED_RUNTIME" HEAD -- index.html assets vendor tools; then
-            git diff --stat "$TESTED_RUNTIME" HEAD -- index.html assets vendor tools
-            echo "FAIL: application bytes differ from tested runtime $TESTED_RUNTIME"; exit 1
+          git fetch origin "refs/tags/$RC_TAG:refs/tags/$RC_TAG"
+          head="$(git rev-parse HEAD)"
+          peeled="$(git rev-list -n 1 "$RC_TAG")"
+          echo "HEAD=$head"
+          echo "$RC_TAG peels to $peeled"
+          echo "TESTED_RUNTIME=$TESTED_RUNTIME"
+          if [ "$head" != "$TESTED_RUNTIME" ]; then
+            echo "FAIL: HEAD is not the tested runtime $TESTED_RUNTIME"; exit 1
           fi
-          echo "PASS: application bytes equal $TESTED_RUNTIME"
+          if [ "$peeled" != "$TESTED_RUNTIME" ]; then
+            echo "FAIL: $RC_TAG does not peel to the tested runtime $TESTED_RUNTIME"; exit 1
+          fi
+          echo "PASS: building the exact $RC_TAG tree at $TESTED_RUNTIME"
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
@@ -79,16 +88,16 @@ jobs:
         if: ${{ matrix.os == 'ubuntu-latest' }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: rc1-tested-package
+          name: rc2-tested-package
           path: |
-            dist/PBGC-RAG-1.1-rc1-office.zip
+            dist/PBGC-RAG-1.1-rc2-office.zip
             dist/SHA256SUMS.txt
           retention-days: 3
           compression-level: 0
           if-no-files-found: error
 
   publish:
-    name: publish prerelease
+    name: attach package to existing prerelease
     needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -97,29 +106,66 @@ jobs:
       actions: read
     env:
       GH_TOKEN: ${{ github.token }}
+      GH_REPO: ErChulo/pbgc-rag
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - name: Fetch the tested ZIP from this run
-        run: gh run download "$GITHUB_RUN_ID" --name rc1-tested-package --dir dist
+        run: gh run download "$GITHUB_RUN_ID" --name rc2-tested-package --dir dist
       - name: Verify the tested bytes
         run: |
           cd dist
           sha256sum -c SHA256SUMS.txt
           ls -l
-      - name: Create the prerelease (refuses to overwrite)
+      - name: Require the existing prerelease, with neither asset present
         run: |
-          if gh release view "$RC_TAG" >/dev/null 2>&1; then
-            echo "FAIL: release $RC_TAG already exists. Nothing overwritten."; exit 1
+          if ! gh release view "$RC_TAG" --json tagName,isPrerelease,isDraft,assets; then
+            echo "FAIL: release $RC_TAG does not exist. Nothing created."; exit 1
           fi
-          gh release create "$RC_TAG" "dist/$RC_ZIP" dist/SHA256SUMS.txt \
-            --target "$GITHUB_SHA" --draft --prerelease --latest=false \
-            --title "PBGC-RAG 1.1 RC1 office package" \
-            --notes-file docs/OFFICE-START.md
-      - name: Verify the uploaded bytes, then publish
+          if [ "$(gh release view "$RC_TAG" --json isPrerelease --jq .isPrerelease)" != "true" ]; then
+            echo "FAIL: release $RC_TAG is not a prerelease. Nothing uploaded."; exit 1
+          fi
+          if [ "$(gh release view "$RC_TAG" --json isDraft --jq .isDraft)" != "false" ]; then
+            echo "FAIL: release $RC_TAG is a draft. Nothing uploaded."; exit 1
+          fi
+          tag_commit="$(gh api "repos/$GH_REPO/commits/$RC_TAG" --jq .sha)"
+          if [ "$tag_commit" != "$TESTED_RUNTIME" ]; then
+            echo "FAIL: $RC_TAG resolves to $tag_commit, not $TESTED_RUNTIME. Nothing uploaded."; exit 1
+          fi
+          existing="$(gh release view "$RC_TAG" --json assets --jq '.assets[].name')"
+          echo "Existing assets:"
+          printf '%s\n' "$existing"
+          for asset in "$RC_ZIP" SHA256SUMS.txt; do
+            if printf '%s\n' "$existing" | grep -Fxq "$asset"; then
+              echo "FAIL: asset $asset already exists on $RC_TAG. Nothing overwritten."; exit 1
+            fi
+          done
+          echo "PASS: $RC_TAG exists as a published prerelease at $TESTED_RUNTIME, assets absent"
+      - name: Attach both assets to the existing prerelease
+        run: gh release upload "$RC_TAG" "dist/$RC_ZIP" dist/SHA256SUMS.txt
+      - name: Verify the uploaded bytes and the untouched prerelease
         run: |
           mkdir verify
           gh release download "$RC_TAG" --dir verify --pattern "$RC_ZIP" --pattern SHA256SUMS.txt
           cmp "verify/$RC_ZIP" "dist/$RC_ZIP"
+          cmp verify/SHA256SUMS.txt dist/SHA256SUMS.txt
           (cd verify && sha256sum -c SHA256SUMS.txt)
-          gh release edit "$RC_TAG" --draft=false --prerelease --latest=false
-          echo "PASS: prerelease $RC_TAG published at $GITHUB_SHA"
+          gh release view "$RC_TAG" --json tagName,isPrerelease,isDraft,assets
+          if [ "$(gh release view "$RC_TAG" --json tagName --jq .tagName)" != "$RC_TAG" ]; then
+            echo "FAIL: release tagName is not $RC_TAG"; exit 1
+          fi
+          if [ "$(gh release view "$RC_TAG" --json isPrerelease --jq .isPrerelease)" != "true" ]; then
+            echo "FAIL: release $RC_TAG is not a prerelease"; exit 1
+          fi
+          if [ "$(gh release view "$RC_TAG" --json isDraft --jq .isDraft)" != "false" ]; then
+            echo "FAIL: release $RC_TAG is a draft"; exit 1
+          fi
+          assets="$(gh release view "$RC_TAG" --json assets --jq '.assets[].name')"
+          for asset in "$RC_ZIP" SHA256SUMS.txt; do
+            if ! printf '%s\n' "$assets" | grep -Fxq "$asset"; then
+              echo "FAIL: asset $asset missing from $RC_TAG after upload"; exit 1
+            fi
+          done
+          tag_commit="$(gh api "repos/$GH_REPO/commits/$RC_TAG" --jq .sha)"
+          if [ "$tag_commit" != "$TESTED_RUNTIME" ]; then
+            echo "FAIL: $RC_TAG resolves to $tag_commit, not $TESTED_RUNTIME"; exit 1
+          fi
+          echo "PASS: $RC_ZIP and SHA256SUMS.txt attached to existing prerelease $RC_TAG at $TESTED_RUNTIME"
