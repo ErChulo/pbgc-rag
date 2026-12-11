@@ -11,7 +11,7 @@
 
 Find information in your documents. Ask the included Qwen assistant a question. Open its source to check the answer. Save a case backup to keep your work.
 
-**1.1 RC1 is a candidate for controlled office testing.** The badges refer to runtime [`5236770`](https://github.com/ErChulo/pbgc-rag/commit/5236770cbf10f13ea00b9dada3a7fc89ee8f381b) and its checked complete app package. Windows and Ubuntu CI passed the source, extracted-package and 1 GiB backup/restore checks. That pass is for runtime `5236770` only. Acceptance at the current version still needs a fresh run after the current fixes. These tests use synthetic documents. They do not certify general answer accuracy, every document format or the actual office desktop. See the [audit and test record](docs/AUDIT-REMEDIATION-1.1.md) and [exact 1.1 RC1 CI evidence](docs/evidence/audit-5236-public-ci-status.json).
+**1.1 RC1 is a candidate for controlled office testing.** The badges refer to runtime [`5236770`](https://github.com/ErChulo/pbgc-rag/commit/5236770cbf10f13ea00b9dada3a7fc89ee8f381b) and its checked complete app package. Windows and Ubuntu CI passed the source, extracted-package and 1 GiB backup/restore checks. That pass is for runtime `5236770` only. The 1 GiB scale test also passed on the previous build (`b674bca`, GitHub Actions run 48756391579: exactly 1 GiB, 256 sources, a real Qwen answer, and a full restore of 256/256 originals, on Ubuntu and Windows). This build changes code after that run and has not had its own 1 GiB run. These tests use synthetic documents. They do not certify general answer accuracy, every document format or the actual office desktop. See the [audit and test record](docs/AUDIT-REMEDIATION-1.1.md) and [exact 1.1 RC1 CI evidence](docs/evidence/audit-5236-public-ci-status.json).
 
 PBGC-RAG runs on your computer. It does not send your documents or questions to a service. It is an independent project, not an official Pension Benefit Guaranty Corporation (PBGC) product. You do not need an official template, field dictionary or actuarial rule to search documents and read supported answers.
 
@@ -78,7 +78,7 @@ Browser storage and case backups are **unencrypted**. Browser data can be cleare
 | A question timed out or was cancelled | Start Qwen again when prompted. Ask for one fact or select one document |
 | No supported answer | Check the selected case and searched documents. Use words from the source and read the retrieved passages |
 | A written table answer is unavailable | Confirm the column-name row. Include the person's name or ID. Unclear layouts and formulas do not supply answer values |
-| A PDF page has missing text | Check **Original PDF page** and the extraction notes. The standard workspace offers selected-page scan reading; the large-case workspace searches text layers |
+| A PDF page has missing text | Check **Original PDF page** and the extraction notes. The standard workspace offers selected-page scan reading; the large-case workspace reads scanned pages with no text automatically (up to 20 per 200-page group; no off switch) |
 | Work is missing after reopening | Open the case file or large-case backup you saved. Check the restored case name and document count |
 
 ## Earlier versions
@@ -87,7 +87,7 @@ Browser storage and case backups are **unencrypted**. Browser data can be cleare
 
 ## Verified 1.1 RC1 checks
 
-All six jobs passed for runtime `5236770`. That pass covers that runtime only. Acceptance at the current version still needs a fresh run; a documentation change alone does not earn it.
+All six jobs passed for runtime `5236770`. That pass covers that runtime only. The 1 GiB scale test passed on the previous build (`b674bca`, run 48756391579). This build changes code after that run and has not had its own 1 GiB run; a documentation change alone does not earn one.
 
 | Gate | Windows | Ubuntu |
 | --- | --- | --- |
@@ -108,7 +108,7 @@ Both source jobs passed the qualified multi-paragraph Qwen regression. The separ
 | DOC | Supported Word 97–2007 main text piece tables; paragraphs, character positions and original stream byte spans; no fake page/table positions |
 | XLS | Supported BIFF8 worksheet cells and stored formula token bytes/cached values; no formula execution or inferred expression |
 | SQLite | Coherent supported rollback-journal rowid tables, typed values and table/rowid/column; no SQL from the document executes; WAL, virtual/generated/WITHOUT ROWID tables and some altered schemas reject |
-| PDF | PDF.js text items, page and raw geometry; approximate advance regions are labeled. Standard workspace offers bounded English OCR and selected-page reading. Large-case import reads existing text layers in page windows. No exact glyph bounds, reconstructed table structure or active actions |
+| PDF | PDF.js text items, page and raw geometry; approximate advance regions are labeled. Standard workspace offers bounded English OCR and selected-page reading. Large-case import reads PDFs in 200-page windows and automatically reads scanned pages with no text (up to 20 per window; no off switch). No exact glyph bounds, reconstructed table structure or active actions |
 | Static PNG, JPEG, WebP | Local English OCR with estimated image-line boxes, confidence and unverified machine-text labels; up to 8 million pixels and 4,096 pixels per edge; no animation, table reconstruction or handwriting accuracy claim |
 
 These are bounded extraction subsets, not arbitrary format fidelity. Unsupported variants reject explicitly. Parser details and limitations: [dependencies](docs/DEPENDENCIES.md), [legacy](docs/LEGACY.md), [SQLite](docs/SQLITE.md), [PDF](docs/PDF.md), [isolation](docs/INGEST.md).
@@ -235,13 +235,13 @@ Optional passphrase encryption, more OCR languages, full PDF table reconstructio
 
 Official actuarial calculations and template outputs are outside this RAG milestone. Their missing source contracts do not block document search or question answering. No official output approval is enabled.
 
-## Optional scanned-PDF reading
+## Scanned-PDF reading
 
 The complete office ZIP includes local English OCR. In the **standard workspace**, the guide enables scanned-page reading. Enable **Read text from scanned PDF pages** before importing a scan when needed. Automatic reading targets bounded pages with no native text. Page coverage notes identify image content that was not read; a header, stamp or Adobe text layer does not prove a whole page was extracted.
 
 For a mixed page in the standard workspace, open **Original PDF page**, go to that page and choose **Read text from this page**. **Cancel reading** keeps earlier text. The selected-page tool preserves earlier source links and notes. The standard profile limits OCR to 20 pages per source, 8 million rendered pixels per page, 4,096 pixels per edge and a bounded 180-second overall operation. Other parser limits still apply.
 
-The **large-case workspace** currently reads native or externally OCR-created PDF text layers in page windows. Its PDF import does not integrate automatic or selected-page PDF OCR. Read missing-page and image-coverage notes; add an external text layer when needed. Static **PNG, JPEG and WebP** images can be imported separately for local OCR in either workspace, within the image budgets.
+The **large-case workspace** reads PDFs in 200-page windows. Scanned pages with no text are read automatically in every window, up to 20 pages per window. There is no toggle or opt-out. A page with some native text and an image (a mixed page) is not read automatically; the import notes warn about it and flag its coverage. Read the missing-page and image-coverage notes and check the original page. Static **PNG, JPEG and WebP** images can be imported separately for local OCR in either workspace, within the image budgets.
 
 Machine-read words, numbers and line regions are unverified. Low-confidence lines are marked and retained with warnings. Confidence is a recognition score, not factual confidence. Check numbers, dates, negation and conditions against the original. Original bytes remain unchanged. Supported OCR profiles are rebuilt from originals during their corresponding restore paths. See [OCR details](docs/OCR.md) and [PDF processing details](docs/PDF-OCR.md).
 
