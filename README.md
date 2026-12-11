@@ -1,37 +1,36 @@
 # PBGC-RAG
 
-[![Maturity: 1.1 RC1 office pilot](https://img.shields.io/badge/maturity-1.1%20RC1%20%7C%20office%20pilot-002D72)](docs/AUDIT-REMEDIATION-1.1.md)
-[![Source checks: Windows and Ubuntu pass](https://img.shields.io/badge/RC1%20source-Windows%20%2B%20Ubuntu%20PASS-008065)](https://github.com/ErChulo/pbgc-rag/actions/runs/44836222537)
-[![Office package: Windows and Ubuntu pass](https://img.shields.io/badge/RC1%20office%20ZIP-Windows%20%2B%20Ubuntu%20PASS-008065)](https://github.com/ErChulo/pbgc-rag/actions/runs/44836222570)
-[![Offline file entry verified](https://img.shields.io/badge/RC1%20offline%20file%20entry-verified-008065)](docs/evidence/audit-5236-public-ci-status.json)
-[![1 GiB full restore: Windows and Ubuntu pass](https://img.shields.io/badge/RC1%201%20GiB%20restore-Windows%20%2B%20Ubuntu%20PASS-008065)](https://github.com/ErChulo/pbgc-rag/actions/runs/44836222476)
-[![Included Qwen tested offline](https://img.shields.io/badge/RC1%20Qwen-offline%20tested-002D72)](https://github.com/ErChulo/pbgc-rag/actions/runs/44836222537)
-[![English OCR tested offline](https://img.shields.io/badge/RC1%20English%20OCR-offline%20tested-008065)](https://github.com/ErChulo/pbgc-rag/actions/runs/44836222570)
-[![Accessibility: automated checks pass](https://img.shields.io/badge/RC1%20accessibility-automated%20checks%20PASS-008065)](https://github.com/ErChulo/pbgc-rag/actions/runs/44836222537)
+[![Maturity: 1.1 RC2 office pilot](https://img.shields.io/badge/maturity-1.1%20RC2%20%7C%20office%20pilot-002D72)](docs/AUDIT-REMEDIATION-1.1.md)
+[![RC2 office CI pass at tagged head a347539](https://img.shields.io/badge/RC2%20office%20CI-PASS-008065)](https://github.com/ErChulo/pbgc-rag/actions/runs/48786878928)
+[![RC2 1 GiB full restore at 0ff9f09: Windows and Ubuntu pass](https://img.shields.io/badge/RC2%201%20GiB%20restore%20at%200ff9f09-Windows%20%2B%20Ubuntu%20PASS-008065)](https://github.com/ErChulo/pbgc-rag/actions/runs/48771826755)
 
 Find information in your documents. Ask the included Qwen assistant a question. Open its source to check the answer. Save a case backup to keep your work.
 
-**1.1 RC1 is a candidate for controlled office testing.** The badges refer to runtime [`5236770`](https://github.com/ErChulo/pbgc-rag/commit/5236770cbf10f13ea00b9dada3a7fc89ee8f381b) and its checked complete app package. Windows and Ubuntu CI passed the source, extracted-package and 1 GiB backup/restore checks. That pass is for runtime `5236770` only. The 1 GiB scale test also passed on build `0ff9f09` (GitHub Actions run 48771826755: exactly 1 GiB, 256 sources, a real Qwen answer, and a full restore of 256/256 originals, on Ubuntu and Windows). This build changes wording only after that run; the run itself was at `0ff9f09`. These tests use synthetic documents. They do not certify general answer accuracy, every document format or the actual office desktop. See the [audit and test record](docs/AUDIT-REMEDIATION-1.1.md) and [exact 1.1 RC1 CI evidence](docs/evidence/audit-5236-public-ci-status.json).
+**1.1 RC2 is a candidate for controlled office testing.** Tag `v1.1.0-rc.2` is at `a347539`. Office CI is green at that tagged head ([run 48786878928](https://github.com/ErChulo/pbgc-rag/actions/runs/48786878928)). The 1 GiB scale test passed on build `0ff9f09` ([run 48771826755](https://github.com/ErChulo/pbgc-rag/actions/runs/48771826755): exactly 1 GiB, 256 sources, a real Qwen answer, and a full restore of 256/256 originals, on Ubuntu and Windows). `a347539` is wording-only after that run; no 1 GiB run is claimed for the exact tagged head. These tests use synthetic documents. They do not certify general answer accuracy, every document format or the actual office desktop. Still open: the office test on a real desktop, and search across split case parts. See the [audit and test record](docs/AUDIT-REMEDIATION-1.1.md). The earlier 1.1 RC1 six-job pass at runtime `5236770` is historical evidence only: [exact 1.1 RC1 CI evidence](docs/evidence/audit-5236-public-ci-status.json).
 
 PBGC-RAG runs on your computer. It does not send your documents or questions to a service. It is an independent project, not an official Pension Benefit Guaranty Corporation (PBGC) product. You do not need an official template, field dictionary or actuarial rule to search documents and read supported answers.
 
 ## Start office testing
 
-1. Open <https://github.com/ErChulo/pbgc-rag/releases/tag/v1.1.0-rc.1>.
-2. Under **Assets**, download `PBGC-RAG-1.1-rc1-office.zip` (777 MB). Keep 4 GB of free disk.
+1. Open <https://github.com/ErChulo/pbgc-rag/releases/tag/v1.1.0-rc.2>.
+2. Under **Assets**, download `PBGC-RAG-1.1-rc2-office.zip` (about 741 MB). Optional: compare its SHA-256 value with **SHA256SUMS.txt** on the same page. Keep 4 GB of free disk.
 3. Extract the ZIP. Keep `index.html`, `assets`, `vendor` and `models` together.
 4. Double-click `index.html`.
 5. Choose **Get started**, then **Start Qwen**. Wait for the ready message.
 6. Add your documents. Ask one short question. Open **View evidence** to check the source.
 7. Choose **Save & reopen** to keep a backup.
 
+Note: the ZIP is built from the tagged tree, so some labels and documents inside the package still read **1.1 RC1**. That is this RC2 package; the inside labels lag the release name.
+
 If the browser blocks `file://`, note the browser name and the message. Report both.
 
 ## Download and open
 
-[Download the 1.1 RC1 office package](https://github.com/ErChulo/pbgc-rag/releases/tag/v1.1.0-rc.1). Open that page and choose **PBGC-RAG-1.1-rc1-office.zip** under **Assets**. The release page stays available. It does not expire.
+[Download the 1.1 RC2 office package](https://github.com/ErChulo/pbgc-rag/releases/tag/v1.1.0-rc.2). Open that page and choose **PBGC-RAG-1.1-rc2-office.zip** (about 741 MB) under **Assets**. **SHA256SUMS.txt** on the same page holds its SHA-256 value. The release page stays available. It does not expire.
 
-1. Download **PBGC-RAG-1.1-rc1-office.zip**. Optional: compare its SHA-256 value with **SHA256SUMS.txt** on the same page.
+Note: the ZIP is built from the tagged tree, so some labels and documents inside the package still read **1.1 RC1**. That is this RC2 package; the inside labels lag the release name.
+
+1. Download **PBGC-RAG-1.1-rc2-office.zip**. Optional: compare its SHA-256 value with **SHA256SUMS.txt** on the same page.
 2. Extract the ZIP.
 3. Open the extracted app folder. Keep **index.html**, **assets**, **vendor** and **models** together. Double-click **index.html**.
 4. Choose **Get started**, then **Start Qwen**. Wait for the ready message.
@@ -40,7 +39,7 @@ Use the complete office package; **Code → Download ZIP** omits the included mo
 
 Qwen2.5 1.5B Instruct Q3_K_S is included. No office installation, terminal, server or separate model download is needed. You need internet access only to download the ZIP. The extracted app runs offline.
 
-The app ZIP is about **777 MB**. Its extracted files use about **1.05 GB**. Allow **4 GB of disk space** for download and extraction, plus space for documents, indexes and backups. The target is a **16 GB RAM**, CPU-only computer with a current browser.
+The app ZIP is about **741 MB**. Allow **4 GB of disk space** for download and extraction, plus space for documents, indexes and backups. The target is a **16 GB RAM**, CPU-only computer with a current browser.
 
 Model startup and written answers can take more than a minute. The app shows progress and lets you cancel. Read source passages without Qwen when you want to find and inspect text first.
 
@@ -83,11 +82,17 @@ Browser storage and case backups are **unencrypted**. Browser data can be cleare
 
 ## Earlier versions
 
-`main` now contains **1.1 RC1**. Earlier releases and downloaded packages remain preserved. [1.0 RC1 evidence](docs/evidence/habemus-1.0-rc1-verified.json), [8cb source/package evidence](docs/evidence/audit-8cb-public-ci-status.json), [the ac68 intermediate benchmark](docs/evidence/audit-large-case-ac68-1gib.json) and [the six a987 CI checks](docs/evidence/audit-a987-public-ci-status.json) apply only to their named runtimes and workloads. Use the **1.1 RC1** download above for this candidate. Keep different app versions in separate folders. This integration does not create a new permanent release or publish the cloud environment.
+`main` now contains **1.1 RC2** (tag `v1.1.0-rc.2` at `a347539`). Earlier releases and downloaded packages remain preserved. [1.0 RC1 evidence](docs/evidence/habemus-1.0-rc1-verified.json), [8cb source/package evidence](docs/evidence/audit-8cb-public-ci-status.json), [the ac68 intermediate benchmark](docs/evidence/audit-large-case-ac68-1gib.json), [the six a987 CI checks](docs/evidence/audit-a987-public-ci-status.json) and [the six 1.1 RC1 CI checks at `5236770`](docs/evidence/audit-5236-public-ci-status.json) apply only to their named runtimes and workloads. Use the **1.1 RC2** download above for this candidate. Keep different app versions in separate folders.
 
-## Verified 1.1 RC1 checks
+## Verified 1.1 RC2 checks
 
-All six jobs passed for runtime `5236770`. That pass covers that runtime only. The 1 GiB scale test passed on build `0ff9f09` (run 48771826755). This build changes wording only after that run; a wording change alone does not earn a new run, and none is claimed for this exact head.
+- Office CI is green at the tagged head `a347539` ([run 48786878928](https://github.com/ErChulo/pbgc-rag/actions/runs/48786878928)).
+- The 1 GiB scale test passed on build `0ff9f09` ([run 48771826755](https://github.com/ErChulo/pbgc-rag/actions/runs/48771826755): exactly 1 GiB, 256 sources, a real Qwen answer, and a full restore of 256/256 originals, on Ubuntu and Windows). `a347539` is wording-only after that run; no 1 GiB run is claimed for the exact tagged head.
+- Still open: the office test on a real desktop, and search across split case parts.
+
+### Earlier 1.1 RC1 checks at `5236770` (historical)
+
+All six jobs passed for runtime `5236770`. That pass covers that runtime only.
 
 | Gate | Windows | Ubuntu |
 | --- | --- | --- |
@@ -95,7 +100,7 @@ All six jobs passed for runtime `5236770`. That pass covers that runtime only. T
 | Complete office ZIP, included Qwen, OCR and source workflows | [PASS](https://github.com/ErChulo/pbgc-rag/actions/runs/44836222570/job/136633273068) | [PASS](https://github.com/ErChulo/pbgc-rag/actions/runs/44836222570/job/136633272718) |
 | Full 1 GiB import, browser restart, Qwen, backup and restore | [PASS](https://github.com/ErChulo/pbgc-rag/actions/runs/44836222476/job/136633290320) | [PASS](https://github.com/ErChulo/pbgc-rag/actions/runs/44836222476/job/136633290026) |
 
-Both source jobs passed the qualified multi-paragraph Qwen regression. The separate local rerun retained complete conditions in both supported answers, blocked conflicting evidence and abstained on an unrelated question. These fixed synthetic checks are not a general accuracy estimate. See [platform evidence](docs/evidence/audit-5236-public-ci-status.json), [multi-paragraph model evidence](docs/evidence/audit-5236-multiparagraph-http.json) and [the independent local ZIP check](docs/evidence/audit-5236-office-http.json).
+In those earlier RC1 jobs, both source jobs passed the qualified multi-paragraph Qwen regression. The separate local rerun retained complete conditions in both supported answers, blocked conflicting evidence and abstained on an unrelated question. These fixed synthetic checks are not a general accuracy estimate. See [platform evidence](docs/evidence/audit-5236-public-ci-status.json), [multi-paragraph model evidence](docs/evidence/audit-5236-multiparagraph-http.json) and [the independent local ZIP check](docs/evidence/audit-5236-office-http.json).
 
 ## Supported extraction
 
@@ -190,11 +195,11 @@ These are **historical 1.0 RC1** results for runtime [`d3ce073`](https://github.
 
 Those tests checked actual offline-file entry, included Qwen startup, citations, cancellation, English OCR, PDF pages and the implemented accessibility controls. Automated accessibility checks were not Section 508 or WCAG certification. The historical fixed evaluation answered three of four synthetic questions and abstained on one. That was supported-answer coverage in a four-question set, not a general accuracy score.
 
-Historical sampled source peaks were about 2.49 GB on Ubuntu and 2.55 GB on Windows; the local complete-package check peaked at about 4.53 GB. Their workloads and exact limits are in the [1.0 verification record](docs/evidence/habemus-1.0-rc1-verified.json). Old `habemus` artifacts and their inner ZIP digests identify the older 1.0 packages. The current badges at the top refer only to the separately named 1.1 runtime. A documentation change does not create a new tested binary or change an earlier ZIP.
+Historical sampled source peaks were about 2.49 GB on Ubuntu and 2.55 GB on Windows; the local complete-package check peaked at about 4.53 GB. Their workloads and exact limits are in the [1.0 verification record](docs/evidence/habemus-1.0-rc1-verified.json). Old `habemus` artifacts and their inner ZIP digests identify the older 1.0 packages. The current badges at the top refer only to the RC2 evidence named there: office CI at `a347539` and the 1 GiB run at `0ff9f09`. A documentation change does not create a new tested binary or change an earlier ZIP.
 
 ## Development checks and portable build
 
-Run these commands only for development, outside the office. They are not app installation steps. To reproduce this candidate, check out **`5236770cbf10f13ea00b9dada3a7fc89ee8f381b`**. Install Node.js, pinned Playwright/Chromium and Python 3 as described in [automation instructions](docs/AUTOMATION.md). The examples use a development terminal with Bash.
+Run these commands only for development, outside the office. They are not app installation steps. The commands and expected-commit values below reproduce the earlier 1.1 RC1 runtime **`5236770cbf10f13ea00b9dada3a7fc89ee8f381b`**, not RC2. The RC2 tag is `v1.1.0-rc.2` at `a347539`. Install Node.js, pinned Playwright/Chromium and Python 3 as described in [automation instructions](docs/AUTOMATION.md). The examples use a development terminal with Bash.
 
 ```sh
 git checkout 5236770cbf10f13ea00b9dada3a7fc89ee8f381b
@@ -219,15 +224,15 @@ python3 tools/package.py --office
 
 Actual `--file` checks do not change browser policy. If local-file navigation is administrator-blocked, record BLOCKED; supplementary HTTP does not replace it. CI checks Windows and Ubuntu separately. Source, complete extracted-package and 1 GiB scale workflows all must pass for the candidate commit.
 
-`tools/package.py` builds **`dist/PBGC-RAG-1.1-rc1-core.zip`** with the local encoder and generation runtime, excluding GGUF weights. `--office` builds **`dist/PBGC-RAG-1.1-rc1-office.zip`** with the exact pinned Qwen model. Packaging checks local assets, CRC, model size/SHA-256 and the packaged file hashes. Rebuild generated workers after changing their source modules; freshness checks must pass. PDF.js is Apache-2.0, with vendored licenses and provenance. No Python RAG-Anything runtime is required by the office app.
+In the tagged RC2 tree, `tools/package.py` defaults still build **`dist/PBGC-RAG-1.1-rc1-core.zip`** with the local encoder and generation runtime, excluding GGUF weights, and `--office` still defaults to **`dist/PBGC-RAG-1.1-rc1-office.zip`** with the exact pinned Qwen model. The published RC2 asset name, **`PBGC-RAG-1.1-rc2-office.zip`**, is set explicitly by the workflow with `--out`; it is not the `package.py` default. Packaging checks local assets, CRC, model size/SHA-256 and the packaged file hashes. Rebuild generated workers after changing their source modules; freshness checks must pass. PDF.js is Apache-2.0, with vendored licenses and provenance. No Python RAG-Anything runtime is required by the office app.
 
-The office workflow tests its exact extracted complete ZIP before uploading it. Its Windows artifact is **audit-rc1-office-evidence-windows-latest**. Preparing models and building ZIPs are development tasks; the office user only extracts and opens the checked package.
+The office workflow tests its exact extracted complete ZIP before uploading it. In the tagged tree its Windows artifact name is still **audit-rc1-office-evidence-windows-latest**. Preparing models and building ZIPs are development tasks; the office user only extracts and opens the checked package.
 
 ## Current limits and next development
 
-1.1 RC1 is a bounded offline document RAG candidate. It retrieves passages and returns checked source statements or literal table fields. It can decline a valid question. It does not prove that a source is true, decide which conflicting provision governs or infer how separate rules apply to a participant.
+1.1 RC2 is a bounded offline document RAG candidate. It retrieves passages and returns checked source statements or literal table fields. It can decline a valid question. It does not prove that a source is true, decide which conflicting provision governs or infer how separate rules apply to a participant.
 
-The fixed synthetic evaluations are small. The qualified multi-paragraph test checks a normal retirement age with its service/vesting conditions and an early-retirement factor with its election condition. These are integration and regression examples, not broad real-plan accuracy estimates. The 1 GiB scale test uses synthetic text and one distinctive model question. Neither test proves performance for arbitrary PDF/Office collections or the configured 2,000-document maximum. See the [exact current CI record](docs/evidence/audit-5236-public-ci-status.json) and [qualified local model evidence](docs/evidence/audit-5236-multiparagraph-http.json).
+The fixed synthetic evaluations are small. The qualified multi-paragraph test checks a normal retirement age with its service/vesting conditions and an early-retirement factor with its election condition. These are integration and regression examples, not broad real-plan accuracy estimates. The 1 GiB scale test uses synthetic text and one distinctive model question. Neither test proves performance for arbitrary PDF/Office collections or the configured 2,000-document maximum. See the RC2 evidence at the top of this README ([office CI run 48786878928](https://github.com/ErChulo/pbgc-rag/actions/runs/48786878928), [1 GiB run 48771826755](https://github.com/ErChulo/pbgc-rag/actions/runs/48771826755) at `0ff9f09`), the [earlier 1.1 RC1 CI record at `5236770`](docs/evidence/audit-5236-public-ci-status.json) and [qualified local model evidence](docs/evidence/audit-5236-multiparagraph-http.json). Still open: the office test on a real desktop, and search across split case parts.
 
 Large-case retrieval checks exact normalized term candidates across the selected documents, with bounded learned reranking. It does not build a global dense index of the entire case. Broad or heavily paraphrased questions may need a document name, participant ID or more specific wording. Native PDF reading order and text-layer completeness are not guaranteed; external OCR text can contain errors. Read coverage notes and originals.
 
