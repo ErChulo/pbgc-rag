@@ -14,4 +14,4 @@ The independent development build is not an approved PBGC product. Authoritative
 
 Included in 1.1: view original PDF pages inside the evidence reader, navigate/zoom and save unchanged originals. Active PDF content and annotations are excluded from the preview. No extra download or setup is needed.
 
-The 1 GiB scale test passed on the previous build (`b674bca`, GitHub Actions run 48756391579). This build changes code after that run and has not had its own 1 GiB run. The last full six-job pass is for runtime `5236770`; see the [exact test record](evidence/audit-5236-public-ci-status.json).
+The 1 GiB scale test passed on build `0ff9f09` (GitHub Actions run 48771826755). This build changes wording only after that run; the run itself was at `0ff9f09`. The last full six-job pass is for runtime `5236770`; see the [exact test record](evidence/audit-5236-public-ci-status.json).

@@ -1,6 +1,6 @@
 # Use a large case
 
-This guide covers **1.1 RC1**, accepted for controlled office pilot testing at runtime `5236770`. Its Windows/Ubuntu checks include a full 1 GiB case and complete backup restore. That pass is for runtime `5236770` only. The 1 GiB scale test passed on the previous build (`b674bca`, GitHub Actions run 48756391579: exactly 1 GiB, 256 sources, a real Qwen answer, full restore 256/256, Ubuntu and Windows). This build changes code after that run and has not had its own 1 GiB run. Keep the earlier app in its own folder. See [current test evidence](evidence/audit-5236-public-ci-status.json).
+This guide covers **1.1 RC1**, accepted for controlled office pilot testing at runtime `5236770`. Its Windows/Ubuntu checks include a full 1 GiB case and complete backup restore. That pass is for runtime `5236770` only. The 1 GiB scale test passed on build `0ff9f09` (GitHub Actions run 48771826755: exactly 1 GiB, 256 sources, a real Qwen answer, full restore 256/256, Ubuntu and Windows). This build changes wording only after that run; the run itself was at `0ff9f09`. Keep the earlier app in its own folder. See [current test evidence](evidence/audit-5236-public-ci-status.json).
 
 ## When to use this workspace
 

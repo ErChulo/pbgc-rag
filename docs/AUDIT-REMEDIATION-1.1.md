@@ -4,7 +4,7 @@ Status: **1.1 RC1 — accepted for controlled office pilot testing.** Updated No
 
 All six Windows/Ubuntu source, complete-package and full 1 GiB actual-file jobs passed for this runtime. See the [exact verification record](evidence/audit-5236-public-ci-status.json). The history below retains earlier failures and their repairs; old pending statements describe those checkpoints, not the final status. This acceptance covers the bounded documentary RAG workflow, not general semantic entailment, source truth, official outputs or every possible document format.
 
-This acceptance is for runtime `5236770` only. The 1 GiB scale test passed on the previous build (`b674bca`, GitHub Actions run 48756391579: exactly 1 GiB, 256 sources, a real Qwen answer, full restore 256/256, Ubuntu and Windows). This build changes code after that run and has not had its own 1 GiB run, so no new RC claim rests on that pass.
+This acceptance is for runtime `5236770` only. The 1 GiB scale test passed on build `0ff9f09` (GitHub Actions run 48771826755: exactly 1 GiB, 256 sources, a real Qwen answer, full restore 256/256, Ubuntu and Windows). This build changes wording only after that run, so the RC claim rests on the `0ff9f09` pass plus a text-only diff, not on a run at this exact head.
 
 The independent audit examined `main` at `c429b8f`. Remediation developed on `codex/rag-audit-remediation-1.1`, based on `d28733f`, whose application runtime was `d3ce073`. After all six gates passed, the user explicitly requested integration into `main` on November 21. The fast-forward preserves main's history and the verified application bytes. Published releases and the earlier complete office ZIP remain intact. This integration does not publish a new release or cloud environment.
 
