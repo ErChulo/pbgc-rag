@@ -1,6 +1,6 @@
 # Use a large case
 
-This guide covers **1.1 RC1**, accepted for controlled office pilot testing at runtime `5236770`. Its Windows/Ubuntu checks include a full 1 GiB case and complete backup restore. That pass is for runtime `5236770` only. The 1 GiB scale test passed on build `0ff9f09` (GitHub Actions run 48771826755: exactly 1 GiB, 256 sources, a real Qwen answer, full restore 256/256, Ubuntu and Windows). This build changes wording only after that run; the run itself was at `0ff9f09`. Keep the earlier app in its own folder. See [current test evidence](evidence/audit-5236-public-ci-status.json).
+This guide covers **1.1 RC2** (tag `v1.1.0-rc.2` at `a347539`), a candidate for controlled office testing. Office CI is green at that tagged head ([run 48786878928](https://github.com/ErChulo/pbgc-rag/actions/runs/48786878928)). The 1 GiB scale test passed on build `0ff9f09` ([run 48771826755](https://github.com/ErChulo/pbgc-rag/actions/runs/48771826755): exactly 1 GiB, 256 sources, a real Qwen answer, full restore 256/256, Ubuntu and Windows). `a347539` is wording-only after that run; no 1 GiB run is claimed for the exact tagged head. Still open: the office test on a real desktop, and search across split case parts (see the last section). Keep the earlier app in its own folder. The earlier six-job pass at `5236770` is [1.1 RC1 evidence only](evidence/audit-5236-public-ci-status.json).
 
 ## When to use this workspace
 
@@ -25,7 +25,7 @@ The configured bounds are 1 GiB of originals, 2,000 documents and 64 MiB per fil
 3. Keep **Find source passages** selected. Choose **Search large case**.
 4. Read the excerpts and their locations. Use **Save original** to check the file. For a PDF citation, choose **Original PDF page**.
 
-Search checks authenticated term indexes for the selected documents, then reads matching passage text. The local encoder can rank a bounded text-search shortlist. This is not a dense semantic index of the full case. A broad question can match too many passages; choose a document or make the question more specific. In the 1 GiB test at runtime `5236770`, each full-case search took about 13 seconds; one-document search took less than a second. Your documents can take longer.
+Search checks authenticated term indexes for the selected documents, then reads matching passage text. The local encoder can rank a bounded text-search shortlist. This is not a dense semantic index of the full case. A broad question can match too many passages; choose a document or make the question more specific. In the earlier 1.1 RC1 1 GiB test at runtime `5236770`, each full-case search took about 13 seconds; one-document search took less than a second. Your documents can take longer.
 
 To write an answer, choose **Start included Qwen**, then **Write an answer with sources**. Qwen must be included in the complete office package. Check each citation. **Only one source is cited** means that the answer has no independent cited support. A quotation does not prove that a document is correct or applies to the person in the question.
 

@@ -1,18 +1,20 @@
 # Use PBGC-RAG
 
-This guide is for **1.1 RC1**, ready for controlled office testing at runtime `5236770`. All six Windows/Ubuntu source, package and 1 GiB checks passed. That pass is for runtime `5236770` only. The 1 GiB scale test passed on build `0ff9f09` (run 48771826755). This build changes wording only after that run; the run itself was at `0ff9f09`. Keep earlier app versions in their own folders. See the [large-case guide](LARGE-CASE-GUIDE.md), [full user guide](USER-GUIDE.md) and [current test record](evidence/audit-5236-public-ci-status.json).
+This guide is for **1.1 RC2** (tag `v1.1.0-rc.2` at `a347539`), a candidate for controlled office testing. Office CI is green at that tagged head ([run 48786878928](https://github.com/ErChulo/pbgc-rag/actions/runs/48786878928)). The 1 GiB scale test passed on build `0ff9f09` ([run 48771826755](https://github.com/ErChulo/pbgc-rag/actions/runs/48771826755): exactly 1 GiB, 256 sources, a real Qwen answer, full restore 256/256, Ubuntu and Windows). `a347539` is wording-only after that run; no 1 GiB run is claimed for the exact tagged head. Still open: the office test on a real desktop, and search across split case parts. Keep earlier app versions in their own folders. See the [large-case guide](LARGE-CASE-GUIDE.md) and [full user guide](USER-GUIDE.md). The earlier six-job pass at `5236770` is [1.1 RC1 evidence only](evidence/audit-5236-public-ci-status.json).
 
 PBGC-RAG helps you find information in documents and check the source of an answer. It runs on your computer. It does not send your documents or questions to a service.
 
 ## Open the app
 
-1. Open the [1.1 RC1 release page](https://github.com/ErChulo/pbgc-rag/releases/tag/v1.1.0-rc.1). Under **Assets**, download **PBGC-RAG-1.1-rc1-office.zip**.
+1. Open the [1.1 RC2 release page](https://github.com/ErChulo/pbgc-rag/releases/tag/v1.1.0-rc.2). Under **Assets**, download **PBGC-RAG-1.1-rc2-office.zip** (about 741 MB). Optional: compare its SHA-256 value with **SHA256SUMS.txt** on the same page.
 2. Extract the ZIP.
 3. Open the extracted app folder. Keep **index.html**, **assets**, **vendor** and **models** together. Double-click **index.html** from that folder.
 4. Choose **Get started**, then **Start Qwen**.
 5. Wait for the ready message. Follow the guide to add documents.
 
-The app download is about 777 MB; allow 4 GB of free disk space for download and extraction. Your documents, local indexes and case backups need additional disk space. The target computer has 16 GB of RAM. The automated matrix uses Chromium on Windows and Ubuntu. The release page does not expire.
+The app download is about 741 MB; allow 4 GB of free disk space for download and extraction. Your documents, local indexes and case backups need additional disk space. The target computer has 16 GB of RAM. The release page does not expire.
+
+Note: the ZIP is built from the tagged tree, so some labels and documents inside the package still read **1.1 RC1**. That is this RC2 package; the inside labels lag the release name.
 
 Qwen is the included local assistant. You do not need to find a model file, install software, open a terminal or run a server. Model startup can take time on the local CPU. The app shows progress and lets you cancel.
 
@@ -98,7 +100,7 @@ Open **View evidence** or **View source**. For a PDF, choose **Original PDF page
 
 PBGC-RAG is an independent project, not an official Pension Benefit Guaranty Corporation (PBGC) product. Its answers are review aids. Synthetic fixtures belong in the public repository and remote development environment; your local case documents do not belong there.
 
-## Tables and combined facts in the 1.1 candidate
+## Tables and combined facts in the 1.1 RC2 candidate
 
 For CSV and Excel, confirm the column-name row in **Documents** before asking about a cell. Table answers show literal labels and values. Formulas, missing cells and unverified merged layouts are excluded. SQLite uses its stored column names.
 
