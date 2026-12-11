@@ -56,11 +56,28 @@ async function* parsedBatches(name,blob,bytes,options={}){
   let start=1,total=1;
   do{abort(signal);let parsed=await api().parsePdfBytes(bytes,{signal,maxInputBytes:COLLECTION_LIMITS.sourceBytes,pages:{start,end:start+199},allowPartial:true});
    total=parsed.extractionCoverage?.totalPages||parsed.pageCoverage?.length||200;
+   parsed=await ocrPdfWindow(bytes,parsed,{signal,onProgress:options.onProgress});
    yield parsed;start+=200;await pause();
   }while(start<=total);return;
  }
  if(['png','jpg','jpeg','webp'].includes(ext)){yield await api().parseImageBytes(name,bytes,{signal,maxInputBytes:COLLECTION_LIMITS.sourceBytes});return;}
  yield await api().parseIsolatedBytes(name,bytes,{signal,maxInputBytes:COLLECTION_LIMITS.sourceBytes});
+}
+// Scanned pages in a large-case PDF are read with the same bounded OCR the
+// main path uses: at most 20 image-only pages per 200-page window, with the
+// same per-page coverage flags and warnings. When OCR cannot run for a
+// window, native text is kept and the gap is named instead of failing the
+// whole import; the coverage flags still show the pages were not OCR-read.
+async function ocrPdfWindow(bytes,native,options={}){
+ if(typeof api().parsePdfWithOcr!=='function')throw Error('Large-case PDF OCR assets are unavailable. Keep all app assets together.');
+ if(typeof api().validatePdfExtraction!=='function')throw Error('Native PDF window validation is unavailable.');
+ try{
+  return await api().parsePdfWithOcr(bytes,{signal:options.signal,mode:'bounded-missing-text',maxPages:20,maxInputBytes:COLLECTION_LIMITS.sourceBytes,maxDocumentPages:10000,nativeExtraction:native,onProgress:progress=>options.onProgress?.({phase:'ocr',message:progress.page?`Reading scanned PDF text · page ${progress.page} of ${progress.pages}. You can cancel.`:'Reading scanned PDF text. You can cancel.'})});
+ }catch(error){
+  if(options.signal?.aborted||error?.name==='AbortError')throw error;
+  const range=native.extractionCoverage?.selectedRange,windowLabel=range?`pages ${range.start}–${range.end}`:'this PDF';
+  return{...native,warnings:[...(native.warnings||[]),`Scanned pages in ${windowLabel} could not be read: ${String(error.message||error).slice(0,200)} Native text was kept. Image content on those pages was not OCR-processed.`]};
+ }
 }
 async function* recordBatches(parsed){
  let records=[],characters=0,lastRow=null;

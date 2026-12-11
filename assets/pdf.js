@@ -16,6 +16,32 @@ function requestOptions(options){
  const signal=options.signal;if(signal&&(!plain(signal)||typeof signal.aborted!=='boolean'||typeof signal.addEventListener!=='function'||typeof signal.removeEventListener!=='function'))throw Error('Invalid PDF cancellation signal.');
  return{maxInputBytes,timeoutMs,pages,allowPartial:options.allowPartial===true};
 }
+// Exact skipped-page list for a parsed PDF result, in plain words.
+// Returns one short sentence per skip reason, or null when nothing was
+// skipped. 'ocr-page-budget' skips are left out: assets/pdf-ocr.js already
+// lists those pages in its own warning.
+const SKIPPED_PAGE_REASONS=Object.freeze({'outside-selected-range':'outside the imported page window','dense-page-item-limit':'too many text items on the page','page-character-budget':'too much text on the page','window-character-budget':'the import text budget was reached','window-record-budget':'the import record budget was reached'});
+function describePdfSkippedPages(result){
+ if(!plain(result)||!plain(result.extractionCoverage)||!Array.isArray(result.extractionCoverage.skippedPages))return null;
+ const byReason=new Map();
+ for(const entry of result.extractionCoverage.skippedPages){
+  if(!plain(entry)||!Number.isInteger(entry.page)||entry.page<1||typeof entry.reason!=='string')continue;
+  if(entry.reason==='ocr-page-budget')continue;
+  const label=SKIPPED_PAGE_REASONS[entry.reason]||'not processed';
+  if(!byReason.has(label))byReason.set(label,[]);
+  byReason.get(label).push(entry.page);
+ }
+ if(!byReason.size)return null;
+ const sentences=[];
+ for(const [label,pages] of byReason){
+  pages.sort((a,b)=>a-b);
+  const ranges=[];let start=pages[0],prev=pages[0];
+  for(let index=1;index<=pages.length;index++){const page=pages[index];if(page===prev+1){prev=page;continue;}ranges.push(start===prev?String(start):start+'–'+prev);start=page;prev=page;}
+  const list=ranges.join(', ');
+  sentences.push(pages.length===1?`Page ${list} was not imported (${label}).`:`Pages ${list} were not imported (${label}).`);
+ }
+ return sentences.join(' ');
+}
 function validateResult(result,config){
  if(!plain(result)||result.format!=='pdf'||!Array.isArray(result.records)||result.records.length>PDF_LIMITS.records||!Array.isArray(result.warnings)||result.warnings.length>256)throw Error('PDF worker returned invalid output.');
  if(result.warnings.some(w=>typeof w!=='string'||w.length>16384)||result.warnings.reduce((n,w)=>n+w.length,0)>65536)throw Error('PDF worker returned invalid warnings.');
@@ -74,5 +100,5 @@ async function parsePdfBytes(bytes,options={}){
 // Revalidate a fresh controller-held window before another bounded operation uses it.
 // This validates data; it does not authorize imported JSON as a source document.
 function validatePdfExtraction(result,options={}){return validateResult(result,requestOptions(options));}
-return{parsePdfBytes,validatePdfExtraction,PDF_LIMITS};
+return{parsePdfBytes,validatePdfExtraction,describePdfSkippedPages,PDF_LIMITS};
 });

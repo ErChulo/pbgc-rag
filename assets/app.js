@@ -3,7 +3,12 @@
 (() => {
   const $ = id => document.getElementById(id);
   const API = globalThis.PBGCRag;
-  const MAX_FILE = 5 * 1024 * 1024;
+  const MAX_FILE = 16 * 1024 * 1024;
+  const MAX_FILE_MB = MAX_FILE / 1024 / 1024;
+  // First page window for a long PDF in the main workspace. Later pages are
+  // listed as skipped, never silently dropped. A full long PDF belongs in
+  // the large case workspace.
+  const PDF_PARTIAL_WINDOW = Object.freeze({start: 1, end: 200});
   const MAX_CASE = 20 * 1024 * 1024;
   const MAX_PACKAGE = 40 * 1024 * 1024;
   const MAX_CATALOG = 80 * 1024 * 1024;
@@ -13,6 +18,9 @@
   let pageReadJob = null;
   let sourceView = null, lastResults = [], review = null;
   let reportLayout = {schemaVersion:1,title:'Source-linked case review',sections:['inventory','evidence','timeline'],maxEvidence:200,timeline:[]};
+  // Kept results survive a save that changes nothing they show. The key is the
+  // data they were built from, so a real data change still clears them.
+  let reportPreviewCache = new Map(), searchResultsKey = null, reviewResultsKey = null, graphResultsKey = null;
   let selectedEvidence = null, selectedGraphRecordId = null, graphAssertions = [];
   const viewStates = new Map();
   const sourceMetrics = new WeakMap(), flatCache = new WeakMap(), flatSourceCache = new WeakMap();
@@ -33,7 +41,7 @@
   function decode(str) {
     if (typeof str !== 'string' || str.length > Math.ceil(MAX_FILE / 3) * 4 + 4 || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(str)) throw Error('Invalid source byte encoding.');
     const bytes = Uint8Array.from(atob(str), ch => ch.charCodeAt(0));
-    if (bytes.length > MAX_FILE) throw Error('Source exceeds the 5 MB limit.');
+    if (bytes.length > MAX_FILE) throw Error(`Source exceeds the ${MAX_FILE_MB} MB limit.`);
     return bytes;
   }
   async function hash(bytes) {
@@ -118,11 +126,57 @@
     if (!name.toLowerCase().endsWith('.pdf') || typeof API.validatePdfOcrProfile !== 'function') throw Error('Unsupported or changed OCR processing profile. Keep the original package and engine version.');
     return API.validatePdfOcrProfile(value);
   }
+  function unprocessedPdfPages(source) {
+    if (!source || !Array.isArray(source.pageCoverage)) return [];
+    if (Array.isArray(source.extractionCoverage?.unprocessedPages)) return source.extractionCoverage.unprocessedPages.filter(page => Number.isInteger(page));
+    return source.pageCoverage.filter(page => page.nativeText === 'none' && !page.ocrRecords).map(page => page.page);
+  }
+  const PDF_PARTIAL_ERROR = /PDF exceeds the 200-page extraction window|PDF text exceeds the extraction budget/;
+  function withSkippedPages(parsed) {
+    if (!parsed || typeof API.describePdfSkippedPages !== 'function') return parsed;
+    const note = API.describePdfSkippedPages(parsed);
+    if (!note || (parsed.warnings || []).includes(note)) return parsed;
+    return {...parsed, warnings: [...(parsed.warnings || []), note]};
+  }
+  // Main-workspace PDF import. A PDF over 200 pages, or over the text
+  // budget, imports its first 200 pages with the exact skipped pages
+  // listed. The OCR-checked path does the same for its bounded profile.
+  // A selected-page OCR read of a long PDF cannot take a page window, so
+  // it keeps the original refusal (see LARGE-CASE-GUIDE.md).
+  async function parsePdfSource(bytes, profile, name) {
+    const signal = operationAbort?.signal;
+    const onProgress = progress => { const message = `Reading scanned PDF text${progress.page ? ` · page ${progress.page}` : ''}. You can cancel.`; status(message); if (pageReadJob) $('source-read-page-status').textContent = message; };
+    if (!profile) {
+      try {
+        return {parsed: withSkippedPages(await API.parsePdfBytes(bytes, {signal, maxInputBytes: MAX_FILE})), profile};
+      } catch (error) {
+        if (!PDF_PARTIAL_ERROR.test(error.message)) throw error;
+        const parsed = await API.parsePdfBytes(bytes, {signal, maxInputBytes: MAX_FILE, pages: {...PDF_PARTIAL_WINDOW}, allowPartial: true});
+        return {parsed: withSkippedPages(parsed), profile};
+      }
+    }
+    const ocrOptions = {signal, mode: profile.pdfOcr, maxInputBytes: MAX_FILE, ...(profile.schemaVersion === 2 ? {base: profile.base, pages: profile.pages} : profile.schemaVersion === 3 ? {maxPages: profile.maxPages, ...(profile.selectedRange ? {selectedRange: profile.selectedRange} : {})} : {}), onProgress};
+    try {
+      return {parsed: withSkippedPages(await API.parsePdfWithOcr(bytes, ocrOptions)), profile};
+    } catch (error) {
+      if (!PDF_PARTIAL_ERROR.test(error.message) || profile.schemaVersion !== 3) throw error;
+      const native = await API.parsePdfBytes(bytes, {signal, maxInputBytes: MAX_FILE, pages: {...PDF_PARTIAL_WINDOW}, allowPartial: true});
+      const partialProfile = sourceProcessing({...profile, selectedRange: {...PDF_PARTIAL_WINDOW}}, name);
+      // The document has over 200 pages, so page inspection must accept the
+      // full document page count; only the first window is imported.
+      const parsed = await API.parsePdfWithOcr(bytes, {...ocrOptions, nativeExtraction: native, selectedRange: {...PDF_PARTIAL_WINDOW}, maxDocumentPages: API.PDF_OCR_LIMITS?.largeDocumentPages || 10000});
+      return {parsed: withSkippedPages(parsed), profile: partialProfile};
+    }
+  }
   async function sourceFromBytes(name, bytes, id, knownHash, processing) {
     if (typeof name !== 'string' || !name.trim() || name.length > 255) throw Error('Invalid source name.');
-    if (!(bytes instanceof Uint8Array) || bytes.length > MAX_FILE) throw Error('Source exceeds the 5 MB limit.');
-    const profile=sourceProcessing(processing,name);
-    const parsed = /\.(png|jpe?g|webp)$/i.test(name) ? await API.parseImageBytes(name,bytes,{signal:operationAbort?.signal}) : profile ? await API.parsePdfWithOcr(bytes,{signal:operationAbort?.signal,mode:profile.pdfOcr,...(profile.schemaVersion===2?{base:profile.base,pages:profile.pages}:profile.schemaVersion===3?{maxPages:profile.maxPages,...(profile.selectedRange?{selectedRange:profile.selectedRange}:{})}:{}),onProgress:progress=>{const message=`Reading scanned PDF text${progress.page ? ` · page ${progress.page}` : ''}. You can cancel.`;status(message);if(pageReadJob)$('source-read-page-status').textContent=message;}}) : name.toLowerCase().endsWith('.pdf') && API.parsePdfBytes ? await API.parsePdfBytes(bytes,{signal:operationAbort?.signal}) : API.parseIsolatedBytes ? await API.parseIsolatedBytes(name,bytes,{signal:operationAbort?.signal}) : await API.parseBytes(name, bytes);
+    if (!(bytes instanceof Uint8Array) || bytes.length > MAX_FILE) throw Error(`Source exceeds the ${MAX_FILE_MB} MB limit for this workspace. Use the large case workspace for a larger file.`);
+    let profile=sourceProcessing(processing,name);
+    let parsed;
+    if (/\.(png|jpe?g|webp)$/i.test(name)) parsed = await API.parseImageBytes(name,bytes,{signal:operationAbort?.signal,maxInputBytes:MAX_FILE});
+    else if (name.toLowerCase().endsWith('.pdf') && API.parsePdfBytes) ({parsed, profile} = await parsePdfSource(bytes, profile, name));
+    else if (API.parseIsolatedBytes) parsed = await API.parseIsolatedBytes(name,bytes,{signal:operationAbort?.signal,maxInputBytes:MAX_FILE});
+    else parsed = await API.parseBytes(name, bytes);
     const {sourceProcessing:parsedProfile,...content}=parsed;
     if(profile && JSON.stringify(sourceProcessing(parsedProfile,name))!==JSON.stringify(profile))throw Error('OCR output does not match the requested processing profile.');
     const finalProfile=profile||(parsedProfile?sourceProcessing(parsedProfile,name):undefined);
@@ -226,16 +280,29 @@
       const original = el('button', 'Save original'); original.type = 'button';
       original.addEventListener('click', () => download(source.name, decode(source.bytesBase64), 'application/octet-stream'));
       item.append(el('div','')); item.lastChild.append(view, original);
-      if(source.name.toLowerCase().endsWith('.pdf')&&!source.processing&&!source.records.length){
-        item.append(el('p','No readable text was found. This may be a scanned PDF.'));
-        const scan=el('button','Read scanned pages');scan.type='button';scan.className='secondary';
-        scan.addEventListener('click',()=>operation(async()=>{
-          const current=requireCase();if(!current.sources.some(s=>s.id===source.id&&s.hash===source.hash))throw Error('This document is no longer in the active case.');
-          const rebuilt=await sourceFromBytes(source.name,decode(source.bytesBase64),source.id,source.hash,{schemaVersion:3,pdfOcr:'bounded-missing-text',engineId:API.OCR_ENGINE.id,maxPages:20});
-          checkCancelled();const sources=current.sources.map(s=>s.id===source.id?rebuilt:s);checkSources(sources);const updated={...current,schemaVersion:3,sources};
-          await commit(current.id===LIBRARY?{...catalog,library:updated}:{...catalog,cases:catalog.cases.map(c=>c.id===current.id?updated:c)});
-          status(rebuilt.records.length?'Scanned pages read. Check machine-read words and numbers against the original.':'No readable text was found in the scanned pages. The original file is unchanged.');
-        },true));item.append(scan);
+      if(source.name.toLowerCase().endsWith('.pdf')){
+        const unread=unprocessedPdfPages(source);
+        const ocrLimitReached=source.processing?.schemaVersion===3&&(source.extractionCoverage?.ocrPages||[]).length>=(source.processing?.maxPages||20)&&unread.length>0;
+        if(!source.records.length)item.append(el('p','No readable text was found. This may be a scanned PDF.'));
+        else if(unread.length)item.append(el('p',`${unread.length} scanned ${unread.length===1?'page is':'pages are'} still unread.`));
+        if(unread.length&&!ocrLimitReached&&source.processing?.schemaVersion!==2){
+          const scan=el('button','Read scanned pages');scan.type='button';scan.className='secondary';
+          scan.addEventListener('click',()=>operation(async()=>{
+            const current=requireCase();const live=current.sources.find(s=>s.id===source.id&&s.hash===source.hash);
+            if(!live)throw Error('This document is no longer in the active case.');
+            if(live.processing?.schemaVersion===2)throw Error('This document already has pages read one at a time. Open the source to read more pages.');
+            const before=live.records.length;
+            const rebuilt=await sourceFromBytes(source.name,decode(source.bytesBase64),source.id,source.hash,{schemaVersion:3,pdfOcr:'bounded-missing-text',engineId:API.OCR_ENGINE.id,maxPages:20});
+            checkCancelled();const sources=current.sources.map(s=>s.id===source.id?rebuilt:s);checkSources(sources);const updated={...current,schemaVersion:3,sources};
+            await commit(current.id===LIBRARY?{...catalog,library:updated}:{...catalog,cases:catalog.cases.map(c=>c.id===current.id?updated:c)});
+            const added=rebuilt.records.length-before,remaining=unprocessedPdfPages(rebuilt).length;
+            status(!added?'No readable text was found in the scanned pages. The original file is unchanged.':remaining?`Scanned pages read. ${remaining} more scanned ${remaining===1?'page is':'pages are'} still unread. This app reads at most 20 scanned pages per document.`:'Scanned pages read. Check machine-read words and numbers against the original.');
+          },true));item.append(scan);
+        }else if(unread.length&&ocrLimitReached){
+          item.append(el('p',`This app reads at most 20 scanned pages per document. ${unread.length} more scanned ${unread.length===1?'page is':'pages are'} still unread. Read them from the original file.`));
+        }else if(unread.length&&source.processing?.schemaVersion===2){
+          item.append(el('p','Some scanned pages are still unread. Open the source to read them one at a time.'));
+        }
       }
       $('sources').append(item);
     }
@@ -251,6 +318,10 @@
       pager.append(previous,range,next);
     }
   }
+  function canonical(value){return JSON.stringify(value,function(key,item){return item&&typeof item==='object'&&!Array.isArray(item)?Object.fromEntries(Object.keys(item).sort().map(k=>[k,item[k]])):item;});}
+  function workspaceDataKey(){const active=workspace();return canonical([active?.id,(active?.sources||[]).map(source=>source.hash)]);}
+  function reportPreviewKey(){return canonical([workspaceDataKey(),reportLayout]);}
+  function graphDataKey(){return canonical([workspaceDataKey(),graphAssertions]);}
   function render() {
     const active = workspace();
     $('active-case').textContent = active ? `Active ${catalog.activeId === LIBRARY ? 'library' : 'case'}: ${workspaceLabel(active)}` : 'No active case';
@@ -274,8 +345,13 @@
     $('report-title').value=reportLayout.title;
     $('report-sections').value=reportLayout.sections.join(',');
     if(!$('report-sections').value){const option=new Option(reportLayout.sections.join(', '),reportLayout.sections.join(','));$('report-sections').append(option);$('report-sections').value=option.value;}
-    $('timeline-list').replaceChildren(...(reportLayout.timeline||[]).map(item=>el('li',`${item.date}: ${item.label} · Unverified annotation`))); $('report-preview').replaceChildren();
-    $('results').replaceChildren(); $('review-results').replaceChildren(); $('graph-results').replaceChildren();
+    $('timeline-list').replaceChildren(...(reportLayout.timeline||[]).map(item=>el('li',`${item.date}: ${item.label} · Unverified annotation`)));
+    const previewEntry=reportPreviewCache.get(catalog.activeId);
+    if(previewEntry&&previewEntry.key===reportPreviewKey()){if(!$('report-preview').hasChildNodes())$('report-preview').replaceChildren(...previewEntry.nodes);}
+    else{reportPreviewCache.delete(catalog.activeId);$('report-preview').replaceChildren();}
+    if(searchResultsKey!==workspaceDataKey()){$('results').replaceChildren();searchResultsKey=null;}
+    if(reviewResultsKey!==workspaceDataKey()){$('review-results').replaceChildren();reviewResultsKey=null;}
+    if(graphResultsKey!==graphDataKey()){$('graph-results').replaceChildren();graphResultsKey=null;}
     renderCheckpoint();caseReviewUI?.refresh();tableGuideUI?.refresh();ragUI?.refresh();flowUI?.refresh(active,busy);
     if ($('source-view').open) $('source-view').close(); sourceView = null;
   }
@@ -382,7 +458,7 @@
       $('progress').max = Math.max(1, files.length); $('progress').value = 0;
       for (let i = 0; i < files.length; i++) {
         checkCancelled(); const file = files[i];
-        if (file.size > MAX_FILE) throw Error(`${file.name} exceeds the 5 MB limit.`);
+        if (file.size > MAX_FILE) throw Error(`${file.name} exceeds the ${MAX_FILE_MB} MB limit for this workspace. Use the large case workspace for a larger file.`);
         status(`Checking source ${i + 1} of ${files.length}: ${file.name}`); await yieldUI();
         const bytes=new Uint8Array(await file.arrayBuffer()), sourceHash=await hash(bytes);checkCancelled();
         if(!active.sources.concat(additions).some(s=>s.hash===sourceHash)){
@@ -398,7 +474,9 @@
       const sources = active.sources.concat(additions); checkSources(sources); checkCancelled();
       const updated = {...active,sources};
       const next = active.id === LIBRARY ? {...catalog,library:updated,pending:null} : {...catalog,cases:catalog.cases.map(c => c.id === active.id ? updated : c),pending:null};
-      await commit(next); $('files').value = ''; status(`Imported ${additions.length} sources. Duplicate bytes were skipped.`);
+      await commit(next); $('files').value = '';
+      const partial = additions.filter(source => source.extractionCoverage && source.extractionCoverage.complete === false);
+      status(`Imported ${additions.length} sources. Duplicate bytes were skipped.${partial.length ? ` ${partial.length} ${partial.length === 1 ? 'document was' : 'documents were'} partly imported. The exact skipped pages are listed under each document.` : ''}`);
     }, true);
   });
   $('demo').addEventListener('click', () => operation(async () => {
@@ -430,6 +508,7 @@
     lastResults = mode==='ranked'?API.rankRecords(records,$('query').value,{limit:100}):['regex','sql'].includes(mode)?API.queryRecords(records,$('query').value,mode):API.search(records,$('query').value,mode);
     $('results').replaceChildren(el('p',`${lastResults.length} ${lastResults.length===1?'result':'results'}`));
     for (const record of lastResults.slice(0,100)) $('results').append(resultArticle(record));
+    searchResultsKey=workspaceDataKey();
     status(lastResults.length > 100 ? 'Showing the first 100 results. Refine your query.' : 'Search complete. Verify evidence in the original source.');
   }));
   $('query').addEventListener('keydown', event => { if (event.key === 'Enter') $('search').click(); });
@@ -441,6 +520,7 @@
       if (node.type === 'record') $('graph-results').append(resultArticle({...node,recordIndex:node.index}));
       else $('graph-results').append(el('h3',`${node.sourceName} · Source node`));
     }
+    graphResultsKey=graphDataKey();
     status('Document graph checked against source records. Effective dates are unknown unless explicitly evidenced.');
   }));
   function currentGraph() {
@@ -466,6 +546,7 @@
   function buildReview() {
     review = API.buildReview(API.caseForReview(requireCase()));
     $('review-results').replaceChildren(el('h3','Provisional review — official release blocked'), el('p',`${review.totalRecords} source records. ${review.blockers.length} release blockers.`), el('pre',review.r1Draft));
+    reviewResultsKey=workspaceDataKey();
     return review;
   }
   $('build-review').addEventListener('click', () => operation(async () => { buildReview(); status('Draft built from source records. Review all evidence and unresolved items.'); }));
@@ -524,6 +605,7 @@
       for (const source of report.inventory) { const tr=document.createElement('tr'); const count=source.recordCount??0;const cell=el('td',String(count));const meter=document.createElement('meter');meter.min=0;meter.max=Math.max(1,...report.inventory.map(s=>s.recordCount||0));meter.value=count;meter.setAttribute('aria-label',`${source.name}: ${count} records`);cell.append(document.createTextNode(' '),meter);tr.append(el('td',source.name||source.sourceRef),cell); body.append(tr); }
       table.append(body); $('report-preview').append(table);
     }
+    reportPreviewCache.set(catalog.activeId,{key:reportPreviewKey(),nodes:[...$('report-preview').childNodes]});
     return report;
   }
   $('add-timeline').addEventListener('click', () => operation(async () => {
