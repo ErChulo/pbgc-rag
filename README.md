@@ -11,7 +11,7 @@
 
 Find information in your documents. Ask the included Qwen assistant a question. Open its source to check the answer. Save a case backup to keep your work.
 
-**1.1 RC1 is a candidate for controlled office testing.** The badges refer to runtime [`5236770`](https://github.com/ErChulo/pbgc-rag/commit/5236770cbf10f13ea00b9dada3a7fc89ee8f381b) and its checked complete app package. Windows and Ubuntu CI passed the source, extracted-package and 1 GiB backup/restore checks. That pass is for runtime `5236770` only. The 1 GiB scale test also passed on the previous build (`b674bca`, GitHub Actions run 48756391579: exactly 1 GiB, 256 sources, a real Qwen answer, and a full restore of 256/256 originals, on Ubuntu and Windows). This build changes code after that run and has not had its own 1 GiB run. These tests use synthetic documents. They do not certify general answer accuracy, every document format or the actual office desktop. See the [audit and test record](docs/AUDIT-REMEDIATION-1.1.md) and [exact 1.1 RC1 CI evidence](docs/evidence/audit-5236-public-ci-status.json).
+**1.1 RC1 is a candidate for controlled office testing.** The badges refer to runtime [`5236770`](https://github.com/ErChulo/pbgc-rag/commit/5236770cbf10f13ea00b9dada3a7fc89ee8f381b) and its checked complete app package. Windows and Ubuntu CI passed the source, extracted-package and 1 GiB backup/restore checks. That pass is for runtime `5236770` only. The 1 GiB scale test also passed on build `0ff9f09` (GitHub Actions run 48771826755: exactly 1 GiB, 256 sources, a real Qwen answer, and a full restore of 256/256 originals, on Ubuntu and Windows). This build changes wording only after that run; the run itself was at `0ff9f09`. These tests use synthetic documents. They do not certify general answer accuracy, every document format or the actual office desktop. See the [audit and test record](docs/AUDIT-REMEDIATION-1.1.md) and [exact 1.1 RC1 CI evidence](docs/evidence/audit-5236-public-ci-status.json).
 
 PBGC-RAG runs on your computer. It does not send your documents or questions to a service. It is an independent project, not an official Pension Benefit Guaranty Corporation (PBGC) product. You do not need an official template, field dictionary or actuarial rule to search documents and read supported answers.
 
@@ -87,7 +87,7 @@ Browser storage and case backups are **unencrypted**. Browser data can be cleare
 
 ## Verified 1.1 RC1 checks
 
-All six jobs passed for runtime `5236770`. That pass covers that runtime only. The 1 GiB scale test passed on the previous build (`b674bca`, run 48756391579). This build changes code after that run and has not had its own 1 GiB run; a documentation change alone does not earn one.
+All six jobs passed for runtime `5236770`. That pass covers that runtime only. The 1 GiB scale test passed on build `0ff9f09` (run 48771826755). This build changes wording only after that run; a wording change alone does not earn a new run, and none is claimed for this exact head.
 
 | Gate | Windows | Ubuntu |
 | --- | --- | --- |
